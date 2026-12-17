@@ -1,0 +1,3756 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenCTT - Analisis Butir Soal (Classical Test Theory)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-soft: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --warning: #b45309;
+    --warning-bg: #fef3c7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --info: #0369a1;
+    --info-bg: #e0f2fe;
+    --purple: #6d28d9;
+    --purple-bg: #ede9fe;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    font-size: 14px;
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+    color: #fff;
+    padding: 18px 24px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+  }
+  .header-inner {
+    max-width: 1380px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand .pill-offline {
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .brand p {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: rgba(255,255,255,0.85);
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Layout */
+  main {
+    max-width: 1380px;
+    margin: 20px auto 48px;
+    padding: 0 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .card-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .card-header h2 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-body { padding: 18px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+  }
+  .btn:hover { background: var(--surface-2); border-color: #94a3b8; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn-success {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #fff;
+  }
+  .btn-success:hover { background: #15803d; }
+  .btn-ghost-light {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.28);
+    color: #fff;
+  }
+  .btn-ghost-light:hover { background: rgba(255,255,255,0.22); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+  /* Mode Switcher */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .mode-card {
+    border: 2px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--surface);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .mode-card:hover { border-color: #93c5fd; background: #f8fafc; }
+  .mode-card.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .mode-card input[type="radio"] { margin-top: 3px; accent-color: var(--primary); }
+  .mode-card strong { display: block; font-size: 13.5px; color: var(--text); }
+  .mode-card small { color: var(--text-muted); font-size: 12px; }
+
+  /* Input Grid */
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .input-grid { grid-template-columns: 1fr; }
+  }
+
+  .dropzone {
+    border: 2px dashed var(--border-strong);
+    border-radius: 9px;
+    padding: 20px 16px;
+    text-align: center;
+    background: var(--surface-2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .dropzone p { margin: 4px 0; }
+  .dropzone .drop-title { font-weight: 600; font-size: 14px; color: var(--text); }
+  .dropzone .drop-sub { font-size: 12px; color: var(--text-soft); }
+
+  textarea, input[type="text"], input[type="number"], select {
+    font-family: inherit;
+    font-size: 13px;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    padding: 7px 10px;
+    color: var(--text);
+    background: #fff;
+  }
+  textarea:focus, input:focus, select:focus {
+    outline: 2px solid rgba(37, 99, 235, 0.2);
+    border-color: var(--primary);
+  }
+  textarea.data-paste {
+    width: 100%;
+    min-height: 138px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    resize: vertical;
+  }
+
+  .form-group { margin-bottom: 12px; }
+  .form-group label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+  .form-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .checkbox-label input { accent-color: var(--primary); }
+
+  .hint-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--primary);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 10px;
+  }
+  .alert {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-top: 12px;
+    display: none;
+  }
+  .alert.show { display: block; }
+  .alert-error { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+  .alert-info { background: var(--info-bg); color: var(--info); border: 1px solid #bae6fd; }
+  .alert-success { background: var(--success-bg); color: var(--success); border: 1px solid #bbf7d0; }
+
+  /* Settings collapsible */
+  details.settings-box {
+    margin-top: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    padding: 8px 12px;
+  }
+  details.settings-box summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-muted);
+    user-select: none;
+  }
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .settings-grid label { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 3px; }
+  .settings-grid input, .settings-grid select { width: 100%; padding: 6px 8px; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .kpi-value {
+    font-size: 23px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 4px 0 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Reliability Mini Strip */
+  .rel-strip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .rel-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  .rel-item { font-size: 12.5px; color: var(--text-muted); }
+  .rel-item b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-success { background: var(--success-bg); color: var(--success); }
+  .badge-warning { background: var(--warning-bg); color: var(--warning); }
+  .badge-danger { background: var(--danger-bg); color: var(--danger); }
+  .badge-info { background: var(--info-bg); color: var(--info); }
+  .badge-purple { background: var(--purple-bg); color: var(--purple); }
+  .badge-neutral { background: #e2e8f0; color: #334155; }
+  .flag-code {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin-right: 3px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    padding: 0 18px;
+    background: var(--surface-2);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .tab-btn {
+    padding: 12px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: transparent;
+    border: none;
+    border-bottom: 2.5px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+  .tab-panel { display: none; padding: 18px; }
+  .tab-panel.active { display: block; }
+
+  /* Tables */
+  .table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filter-pill {
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .filter-pill.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+  }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { background: #e2e8f0; color: var(--text); }
+  tbody tr:hover { background: #f8fafc; }
+  tbody tr.row-warn { background: #fffbeb; }
+  tbody tr.row-danger { background: #fef2f2; }
+  tbody tr.row-muted { background: #f8fafc; color: var(--text-soft); }
+  td.right, th.right { text-align: right; }
+  td.center, th.center { text-align: center; }
+
+  .key-select {
+    padding: 3px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 5px;
+    width: 58px;
+    text-align: center;
+  }
+
+  /* Charts */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .freq-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  @media (max-width: 960px) {
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+  .chart-box {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 14px;
+    background: #fff;
+  }
+  .chart-box h3 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .chart-box .chart-desc {
+    margin: 0 0 10px;
+    font-size: 12px;
+    color: var(--text-soft);
+  }
+  .svg-container { width: 100%; overflow-x: auto; position: relative; }
+  .svg-tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.94);
+    color: #fff;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    line-height: 1.4;
+    z-index: 9999;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    display: none;
+    max-width: 280px;
+  }
+
+  /* Distractor Panel */
+  .distractor-layout {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 860px) {
+    .distractor-layout { grid-template-columns: 1fr; }
+  }
+  .item-list-sidebar {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    max-height: 600px;
+    overflow-y: auto;
+    background: var(--surface-2);
+  }
+  .item-list-entry {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .item-list-entry:hover { background: #eef2ff; }
+  .item-list-entry.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  .item-list-entry.active .badge { background: rgba(255,255,255,0.22); color: #fff; }
+
+  .summary-bars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .bar-row { margin-bottom: 8px; }
+  .bar-row-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    margin-bottom: 3px;
+  }
+  .bar-track {
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 999px; }
+
+  .CTT-pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 16px 18px;
+    border-radius: 8px;
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    line-height: 1.45;
+    overflow-x: auto;
+    max-height: 620px;
+    overflow-y: auto;
+    margin: 0;
+    white-space: pre;
+  }
+
+  .hidden { display: none !important; }
+
+  /* Print Styles */
+  @media print {
+    body { background: #fff; font-size: 11px; }
+    header { background: #fff !important; color: #000 !important; box-shadow: none; border-bottom: 2px solid #000; padding: 8px 0; }
+    .brand p { color: #333; }
+    .no-print, #inputSection, .tabs, .table-toolbar, .header-actions { display: none !important; }
+    main { max-width: 100%; margin: 10px 0; padding: 0; }
+    .card, .rel-strip { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+    .tab-panel { display: block !important; padding: 10px 0; }
+    #tab-peserta { display: none !important; }
+    .kpi-grid { grid-template-columns: repeat(5, 1fr); }
+    table { font-size: 10.5px; }
+    th, td { padding: 4px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>
+        OpenCTT &mdash; Analisis Butir Soal
+        <span class="pill-offline">Free &amp; Open Source &bull; 100% Offline</span>
+      </h1>
+      <p>Mendukung langsung input <b>.ods / .xlsx / .csv / .txt Header Klasik</b> serta output <b>Laporan Teks Klasik (.txt)</b> &amp; Excel <b>.xlsx</b></p>
+    </div>
+    <div class="header-actions no-print">
+      <button class="btn btn-ghost-light btn-sm" id="btnLoadSampleCTT" title="Muat contoh format file teks header klasik 4 baris (10 soal x 40 peserta)">Contoh Format Klasik</button>
+      <button class="btn btn-ghost-light btn-sm" id="btnLoadSamplePG" title="Muat contoh 20 soal pilihan ganda x 60 peserta">Contoh Pilihan Ganda</button>
+      <button class="btn btn-ghost-light btn-sm" id="btnLoadSampleBin" title="Muat contoh 15 soal skor biner 0/1">Contoh Biner (0/1)</button>
+      <button class="btn btn-ghost-light btn-sm" id="btnDownloadTemplate">Unduh Template (.xlsx)</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- INPUT SECTION -->
+  <section class="card" id="inputSection">
+    <div class="card-header">
+      <h2>1. Input Data Jawaban &amp; Kunci</h2>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn btn-sm hidden" id="btnToggleInput">Sembunyikan Panel Input</button>
+      </div>
+    </div>
+    <div class="card-body" id="inputBody">
+      <!-- Mode Selector -->
+      <div class="mode-grid">
+        <label class="mode-card active" id="modeCardPG">
+          <input type="radio" name="analysisMode" value="mc" checked>
+          <div>
+            <strong>Pilihan Ganda (Excel / CSV)</strong>
+            <small>Input tabel A/B/C/D/E atau 1–5 + kunci jawaban. Mendukung analisis distraktor, R-bis, Quantile Plot, &amp; deteksi salah kunci (<code>K</code>).</small>
+          </div>
+        </label>
+        <label class="mode-card" id="modeCardCTT">
+          <input type="radio" name="analysisMode" value="CTT">
+          <div>
+            <strong>Format Header Klasik (.ods / .xlsx / .txt 4 Baris)</strong>
+            <small>Langsung baca file <b>.ods</b> (LibreOffice), <b>.xlsx</b>, atau <b>.txt</b> ber-header 4 baris klasik (<code>044 O N 04</code>, kunci, jumlah opsi, <code>Y/N</code>).</small>
+          </div>
+        </label>
+        <label class="mode-card" id="modeCardBin">
+          <input type="radio" name="analysisMode" value="binary">
+          <div>
+            <strong>Skor Biner (0 = Salah, 1 = Benar)</strong>
+            <small>Untuk data Excel/CSV yang sudah diskor sebelumnya tanpa kunci jawaban. Menghitung P, R-pbis, R-bis, Alpha, &amp; Split-Half.</small>
+          </div>
+        </label>
+      </div>
+
+      <div class="input-grid">
+        <!-- Left: Upload File & Options -->
+        <div>
+          <div class="form-group">
+            <label for="runTitleInput">Judul Analisis / Run Title <span style="font-weight:400; color:var(--text-soft);">(opsional, tampil di laporan &amp; Excel)</span></label>
+            <input type="text" id="runTitleInput" style="width:100%;" placeholder="Contoh: Ujicoba Tes Prestasi Belajar">
+          </div>
+
+          <div class="form-group">
+            <label>Upload File Data</label>
+            <div class="dropzone" id="dropzone">
+              <p class="drop-title">Klik untuk pilih file atau seret (drag &amp; drop) ke sini</p>
+              <p class="drop-sub">Mendukung <b>.ods</b> (LibreOffice), <b>.xlsx</b> (Excel), <b>.csv</b>, <b>.tsv</b>, dan <b>.txt (Header Klasik)</b></p>
+              <p class="drop-sub" id="fileStatus" style="margin-top:6px; color: var(--primary); font-weight:600;"></p>
+              <input type="file" id="fileInput" accept=".ods,.xlsx,.csv,.tsv,.txt" class="hidden">
+            </div>
+          </div>
+
+          <div class="form-row" id="tabularOptionsRow">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkHasHeader" checked>
+              Baris pertama adalah nama soal
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkHasIdCol" checked>
+              Kolom pertama adalah ID / Nama
+            </label>
+          </div>
+
+          <!-- Answer key & option count block (only for MC Excel/CSV mode) -->
+          <div id="keyInputBlock" style="margin-top: 12px;">
+            <div class="form-group">
+              <label for="answerKeyInput">
+                Kunci Jawaban <span style="font-weight:400; color:var(--text-soft);">(otomatis terisi jika baris pertama data berlabel <code>KUNCI</code> / <code>KEY</code>)</span>
+              </label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="answerKeyInput" style="flex:1;" placeholder="Contoh: A,B,C,D,A,... atau ABCDA... atau 1,3,5,4,...">
+                <button class="btn btn-sm" id="btnUploadKey" type="button">Upload File Kunci</button>
+                <input type="file" id="keyFileInput" accept=".xlsx,.csv,.tsv,.txt" class="hidden">
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="optSetSelect">Daftar Opsi Pilihan Ganda (agar opsi 0 pemilih tetap ditampilkan)</label>
+              <select id="optSetSelect" style="width:100%;">
+                <option value="auto" selected>Otomatis (deteksi huruf A–D/E atau angka 1–5)</option>
+                <option value="ABCD">4 Opsi Huruf (A, B, C, D)</option>
+                <option value="ABCDE">5 Opsi Huruf (A, B, C, D, E)</option>
+                <option value="1234">4 Opsi Angka (1, 2, 3, 4)</option>
+                <option value="12345">5 Opsi Angka (1, 2, 3, 4, 5)</option>
+                <option value="observed">Hanya opsi yang muncul di data</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- CTT format info block -->
+          <div id="CTTInfoBlock" class="hint-box hidden" style="margin-top:12px;">
+            <b>Struktur Header Klasik (4 Baris) (4 baris pertama file <code>.txt</code>):</b><br>
+            1) <code>10 O N 03</code> &rarr; Jumlah soal, karakter Omit, karakter Not Admin, lebar kolom ID<br>
+            2) <code>BCDCBABBAA</code> atau <code>1354323225</code> &rarr; Kunci jawaban<br>
+            3) <code>4444444444</code> atau <code>5555555555</code> &rarr; Jumlah alternatif opsi per soal<br>
+            4) <code>YYYYYYYYYY</code> &rarr; Dianalisis/diskor (<code>Y</code> = Ya, <code>N</code> = Tidak/Pretest)<br>
+            5+) <code>01 CACCDABAAA</code> &rarr; ID peserta + deretan jawaban rapat
+          </div>
+        </div>
+
+        <!-- Right: Paste from Excel / Notepad -->
+        <div>
+          <div class="form-group">
+            <label for="pasteArea" id="pasteLabel">Atau Copy-Paste Langsung Tabel dari Excel / Teks Header Klasik</label>
+            <textarea id="pasteArea" class="data-paste" placeholder="Copy tabel langsung dari Excel lalu Paste (Ctrl+V) di sini, atau paste teks file .txt Header Klasik...&#10;&#10;Contoh Excel Pilihan Ganda:&#10;Peserta	Soal1	Soal2	Soal3	Soal4&#10;KUNCI	A	C	B	D&#10;P001	A	C	B	D&#10;&#10;Contoh Format Klasik (.txt):&#10;10 O N 03&#10;BCDCBABBAA&#10;4444444444&#10;YYYYYYYYYY&#10;01 CACCDABAAA"></textarea>
+          </div>
+          <div class="hint-box">
+            <b>Deteksi Otomatis &amp; Privasi:</b> Jika Anda meng-upload/paste file dengan header klasik 4 baris (baris 1 seperti <code>10 O N 03</code>), sistem akan otomatis mengenalinya. Semua proses berjalan 100% lokal di browser Anda &mdash; <b>tidak ada data yang dikirim ke internet</b>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Threshold & Formula Settings -->
+      <details class="settings-box">
+        <summary>Pengaturan Rumus &amp; Ambang Batas Kategori (Classical Test Theory)</summary>
+        <div class="settings-grid">
+          <div>
+            <label>Mode Rumus Statistik</label>
+            <select id="cfgFormulaMode">
+              <option value="CTT36" selected>Klasik CTT (Uncorrected Point-Biserial + 27% Cutoff)</option>
+              <option value="CTT">Klasik CTT Terkoreksi (Corrected R-pbis + KR-20)</option>
+              <option value="standard">Standar CTT Modern (R / SPSS / jamovi)</option>
+            </select>
+          </div>
+          <div>
+            <label>Batas Sangat Sukar / LP (P &lt;)</label>
+            <input type="number" id="cfgVeryHard" value="0.20" step="0.05" min="0" max="0.5">
+          </div>
+          <div>
+            <label>Batas Sukar (P &lt;)</label>
+            <input type="number" id="cfgHard" value="0.30" step="0.05" min="0" max="0.6">
+          </div>
+          <div>
+            <label>Batas Mudah (P &gt;)</label>
+            <input type="number" id="cfgEasy" value="0.70" step="0.05" min="0.4" max="1">
+          </div>
+          <div>
+            <label>Batas Sangat Mudah / HP (P &gt;)</label>
+            <input type="number" id="cfgVeryEasy" value="0.85" step="0.05" min="0.5" max="1">
+          </div>
+          <div>
+            <label>Batas Daya Pembeda Rendah / LR (&lt;)</label>
+            <input type="number" id="cfgDiscLow" value="0.20" step="0.05" min="0" max="0.5">
+          </div>
+          <div>
+            <label>Batas Daya Pembeda Baik (&ge;)</label>
+            <input type="number" id="cfgDiscGood" value="0.30" step="0.05" min="0.1" max="0.8">
+          </div>
+          <div>
+            <label>Kelompok Atas/Bawah ULI (%)</label>
+            <input type="number" id="cfgUliPct" value="27" step="1" min="10" max="50">
+          </div>
+          <div>
+            <label>Min. Distraktor Efektif (%)</label>
+            <input type="number" id="cfgDistMin" value="5" step="1" min="1" max="20">
+          </div>
+        </div>
+      </details>
+
+      <div id="inputAlert" class="alert"></div>
+
+      <div style="margin-top: 16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <button class="btn btn-primary" id="btnRunAnalysis" style="padding: 10px 22px; font-size:14px;">
+          Jalankan Analisis Butir Soal
+        </button>
+        <button class="btn" id="btnClearData" type="button">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS SECTION -->
+  <div id="resultsContainer" class="hidden">
+    <!-- Action Bar -->
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+      <div>
+        <h2 style="margin:0; font-size:18px;" id="reportHeading">2. Hasil Analisis Psikometri</h2>
+        <span id="datasetMeta" style="font-size:12.5px; color:var(--text-soft);"></span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;" class="no-print">
+        <button class="btn btn-primary btn-sm" id="btnExportCTTOut">Export Laporan Teks (.txt)</button>
+        <button class="btn btn-success btn-sm" id="btnExportExcel">Export Excel (.xlsx)</button>
+        <button class="btn btn-sm" id="btnExportCTTIn" title="Konversi data input (.ods/.xlsx) menjadi file INPUT.txt format header 4 baris">Export Input Klasik (.txt)</button>
+        <button class="btn btn-sm" id="btnExportCsv">Export CSV</button>
+        <button class="btn btn-sm" id="btnPrintReport">Cetak / PDF</button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <!-- Reliability Detail Strip (Table 3 CTT style) -->
+    <div class="rel-strip" id="relStrip"></div>
+
+    <!-- Main Result Card with Tabs -->
+    <section class="card">
+      <div class="tabs no-print">
+        <button class="tab-btn active" data-tab="tab-items">Tabel Analisis Butir Soal</button>
+        <button class="tab-btn" data-tab="tab-CTT-txt">Output Teks Header Klasik 3.6</button>
+        <button class="tab-btn" data-tab="tab-charts">Grafik &amp; Distribusi Frekuensi</button>
+        <button class="tab-btn" data-tab="tab-distractors" id="tabBtnDistractors">Option Statistics &amp; Quantile Plot</button>
+        <button class="tab-btn" data-tab="tab-peserta">Skor Peserta</button>
+      </div>
+
+      <!-- TAB 1: ITEM TABLE -->
+      <div class="tab-panel active" id="tab-items">
+        <div class="table-toolbar no-print">
+          <div class="filter-pills" id="itemFilterPills">
+            <button class="filter-pill active" data-filter="all">Semua</button>
+            <button class="filter-pill" data-filter="good">Baik</button>
+            <button class="filter-pill" data-filter="flagged">Ada Flag (K/LR/LP/HP)</button>
+            <button class="filter-pill" data-filter="hard">Sukar / LP</button>
+            <button class="filter-pill" data-filter="easy">Mudah / HP</button>
+            <button class="filter-pill" data-filter="lowdisc">R-pbis Rendah / LR</button>
+            <button class="filter-pill" data-filter="keycheck" id="pillKeyCheck">Cek Kunci (K)</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="text" id="itemSearch" placeholder="Cari nama soal..." style="width:180px; padding:6px 10px;">
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="itemsTable">
+            <thead>
+              <tr>
+                <th class="center sortable" data-sort="index">No</th>
+                <th class="sortable" data-sort="name">Soal</th>
+                <th class="center" id="thKey">Kunci</th>
+                <th class="right sortable" data-sort="n">N</th>
+                <th class="right sortable" data-sort="correct">Benar</th>
+                <th class="right sortable" data-sort="omit">Omit</th>
+                <th class="right sortable" data-sort="p">Kesukaran (P)</th>
+                <th>Kategori P</th>
+                <th class="right sortable" data-sort="rpbis" title="Point-Biserial Correlation (Corrected for Spuriousness)">R-pbis</th>
+                <th class="right sortable" data-sort="rbis" title="Biserial Correlation (Total Biserial Correlation)">R-bis</th>
+                <th class="right sortable" data-sort="uli" title="Upper-Lower Index (Kel. Atas - Kel. Bawah)">ULI</th>
+                <th class="right sortable" data-sort="alphaDrop" title="Alpha/KR-20 jika soal ini dihapus">&alpha; w/o</th>
+                <th>Flag CTT &amp; Status</th>
+                <th class="center no-print" id="thAction">Detail</th>
+              </tr>
+            </thead>
+            <tbody id="itemsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="hint-box" style="margin-top:12px;">
+          <b>Keterangan Kode Flag CTT:</b>
+          <code>K</code> = <b>Cek Kunci Jawaban</b> (ada distraktor dengan R-pbis lebih tinggi dari kunci),
+          <code>LR</code> = <b>Low R</b> (daya pembeda R-pbis di bawah ambang batas),
+          <code>LP</code> = <b>Low P</b> (terlalu sukar),
+          <code>HP</code> = <b>High P</b> (terlalu mudah).
+          <b>R-pbis</b> = korelasi <i>point-biserial</i> terkoreksi; <b>R-bis</b> = korelasi <i>biserial</i>; <b>&alpha; w/o</b> = reliabilitas jika soal dihapus.
+          Pada mode Pilihan Ganda / Teks Header Klasik, kolom <b>Kunci</b> dapat diubah langsung untuk simulasi perbaikan.
+        </div>
+      </div>
+
+      <!-- TAB 2: CLASSIC CTT 3.6 TEXT OUTPUT -->
+      <div class="tab-panel" id="tab-CTT-txt">
+        <div class="table-toolbar no-print">
+          <div style="font-size:13px; color:var(--text-muted);">
+            Format laporan teks CTT klasik (<code>OUTPUT_CTT.txt</code>: Summary, Item &amp; Alternative Statistics, Scale Statistics, dan Score Distribution Table).
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm" id="btnCopyCTTTxt">Salin Teks</button>
+            <button class="btn btn-primary btn-sm" id="btnDownloadCTTTxt2">Unduh Output (.txt)</button>
+          </div>
+        </div>
+        <pre class="CTT-pre" id="CTTReportPre"></pre>
+      </div>
+
+      <!-- TAB 3: CHARTS & FREQUENCY TABLES -->
+      <div class="tab-panel" id="tab-charts">
+        <div class="charts-grid">
+          <div class="chart-box">
+            <h3>Peta Tingkat Kesukaran vs Daya Pembeda (P by R-pbis)</h3>
+            <p class="chart-desc">Area hijau menunjukkan zona soal ideal. Arahkan kursor ke titik soal untuk detail; klik titik untuk membuka Option Statistics &amp; Quantile Plot.</p>
+            <div class="svg-container" id="ddPlotContainer"></div>
+          </div>
+          <div class="chart-box">
+            <h3>Distribusi Skor Total Peserta</h3>
+            <p class="chart-desc">Histogram jumlah peserta berdasarkan total skor benar, dilengkapi garis rata-rata (Mean).</p>
+            <div class="svg-container" id="histContainer"></div>
+          </div>
+        </div>
+
+        <div class="summary-bars" id="categoryBreakdown"></div>
+
+        <!-- Frequency Distribution Tables (CTT Tables 5, 6, 7) -->
+        <div class="freq-grid" id="freqTablesGrid"></div>
+      </div>
+
+      <!-- TAB 3: DISTRACTORS & QUANTILE PLOT -->
+      <div class="tab-panel" id="tab-distractors">
+        <div id="distractorBinaryNotice" class="alert alert-info hidden">
+          Option Statistics &amp; Quantile Plot hanya tersedia pada mode <b>Pilihan Ganda (Excel/CSV)</b> atau <b>Format Teks Header Klasik (.txt)</b>.
+        </div>
+        <div id="distractorContent">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;" class="no-print">
+            <div style="font-size:13px; color:var(--text-muted);">
+              Pilih soal di sebelah kiri untuk melihat <b>Option Statistics</b> (N, Prop, R-pbis, R-bis, Mean, SD) dan <b>Quantile Plot 5 Kelompok (0&ndash;100%)</b> standar CTT.
+            </div>
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkOnlyFlaggedDist">
+              Tampilkan hanya soal dengan flag / distraktor tidak efektif
+            </label>
+          </div>
+          <div class="distractor-layout">
+            <div class="item-list-sidebar no-print" id="distractorSidebar"></div>
+            <div id="distractorDetail"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: RESPONDENTS -->
+      <div class="tab-panel" id="tab-peserta">
+        <div class="table-toolbar no-print">
+          <div style="font-size:13px; color:var(--text-muted);">
+            Daftar skor seluruh peserta (hanya menghitung soal bertanda <b>Scored / Y</b>), diurutkan dari skor tertinggi ke terendah.
+          </div>
+          <input type="text" id="respSearch" placeholder="Cari ID/Nama peserta..." style="width:200px; padding:6px 10px;">
+        </div>
+        <div class="table-wrap" style="max-height:520px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th class="center">Peringkat</th>
+                <th>ID / Nama Peserta</th>
+                <th class="right">Skor Benar</th>
+                <th class="right">Nilai (0&ndash;100)</th>
+                <th class="right">Omit / Kosong</th>
+                <th class="center">Kelompok ULI</th>
+                <th class="center">Kuantil (5 Grup)</th>
+              </tr>
+            </thead>
+            <tbody id="respTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="svg-tooltip" id="svgTooltip"></div>
+
+<script>
+/* ============================================================================
+   1. PURE-JS OFFLINE FILE PARSERS (CSV / TSV / XLSX / CTT 3.0 HEADER TXT)
+   ============================================================================ */
+
+function detectDelimiter(text) {
+  const sampleLines = text.split(/\r?\n/).filter(l => l.trim().length > 0).slice(0, 10);
+  if (!sampleLines.length) return ',';
+  const candidates = ['\t', ';', ','];
+  let best = ',', bestScore = -1;
+  for (const sep of candidates) {
+    const counts = sampleLines.map(line => splitDelimitedLine(line, sep).length);
+    const minC = Math.min(...counts);
+    const maxC = Math.max(...counts);
+    if (minC <= 1) continue;
+    const consistency = (maxC === minC) ? 1000 : 100 / (1 + maxC - minC);
+    const score = consistency + minC;
+    if (score > bestScore) { bestScore = score; best = sep; }
+  }
+  return best;
+}
+
+function splitDelimitedLine(line, sep) {
+  const out = [];
+  let cur = '', inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') { cur += '"'; i++; }
+        else inQuotes = false;
+      } else {
+        cur += ch;
+      }
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === sep) { out.push(cur.trim()); cur = ''; }
+      else cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+function parseDelimitedText(text) {
+  const clean = text.replace(/^\uFEFF/, '');
+  const sep = detectDelimiter(clean);
+  const lines = clean.split(/\r?\n/).filter(l => l.trim().length > 0);
+  return lines.map(l => splitDelimitedLine(l, sep));
+}
+
+// Detect whether raw text matches CTT 3.0 Header format:
+// Line 1: "<numItems> <omitChar> <notAdminChar> <idCols>" e.g. "10 O N 03"
+// Line 2: Keys string (length = numItems)
+// Line 3: NumOptions digits (length = numItems)
+// Line 4: Y/N include flags (length = numItems)
+function isCTTHeaderText(text) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim().length > 0);
+  if (lines.length < 5) return false;
+  const m = /^\s*(\d+)\s+(\S)\s+(\S)\s+(\d+)\s*$/.exec(lines[0]);
+  if (!m) return false;
+  const k = parseInt(m[1], 10);
+  if (k < 2) return false;
+  const keyLine = lines[1].trim();
+  const optLine = lines[2].trim();
+  const ynLine = lines[3].trim();
+  return keyLine.length === k && optLine.length === k && /^[2-9]+$/.test(optLine) && ynLine.length === k && /^[YNyn]+$/.test(ynLine);
+}
+
+function parseCTTHeaderText(text) {
+  const rawLines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim().length > 0);
+  if (rawLines.length < 5) {
+    throw new Error('Format Teks Header Klasik tidak lengkap. Minimal terdiri dari 4 baris header + baris data peserta.');
+  }
+  const m = /^\s*(\d+)\s+(\S)\s+(\S)\s+(\d+)\s*$/.exec(rawLines[0]);
+  if (!m) {
+    throw new Error('Baris pertama Format Teks Header Klasik tidak valid. Format seharusnya: "<JumlahSoal> <OmitChar> <NotAdminChar> <LebarKolomID>", contoh: "10 O N 03".');
+  }
+  const K = parseInt(m[1], 10);
+  const omitChar = m[2].toUpperCase();
+  const notAdminChar = m[3].toUpperCase();
+  const idCols = parseInt(m[4], 10);
+
+  const keyStr = rawLines[1].trim().toUpperCase();
+  const numOptStr = rawLines[2].trim();
+  const ynStr = rawLines[3].trim().toUpperCase();
+
+  if (keyStr.length !== K) {
+    throw new Error(`Baris ke-2 (Kunci Jawaban) panjangnya ${keyStr.length}, tidak sesuai dengan jumlah soal (${K}).`);
+  }
+  if (numOptStr.length !== K || !/^[2-9]+$/.test(numOptStr)) {
+    throw new Error(`Baris ke-3 (Jumlah Opsi) harus berisi ${K} digit angka (misal 4444... atau 5555...).`);
+  }
+  if (ynStr.length !== K || !/^[YN]+$/.test(ynStr)) {
+    throw new Error(`Baris ke-4 (Status Y/N) harus berisi ${K} huruf Y atau N.`);
+  }
+
+  const keys = keyStr.split('');
+  const numOptionsList = numOptStr.split('').map(d => parseInt(d, 10));
+  const scoredList = ynStr.split('').map(c => c === 'Y');
+  const itemNames = Array.from({ length: K }, (_, i) => `Item ${i + 1}`);
+  const isNumericKeys = keys.every(k => /^[1-9]$/.test(k));
+
+  const optionLists = numOptionsList.map(cnt => {
+    if (isNumericKeys) return Array.from({ length: cnt }, (_, i) => String(i + 1));
+    return Array.from({ length: cnt }, (_, i) => String.fromCharCode(65 + i));
+  });
+
+  const respondents = [];
+  for (let r = 4; r < rawLines.length; r++) {
+    const line = rawLines[r];
+    if (!line.trim()) continue;
+    let id = line.slice(0, idCols).trim();
+    let respPart = line.slice(idCols);
+    // Tolerance if user typed extra leading spaces between ID and responses
+    if (respPart.length > K && respPart.trim().length === K) {
+      respPart = respPart.trim();
+    }
+    const responses = [];
+    for (let j = 0; j < K; j++) {
+      const ch = (respPart[j] || ' ').toUpperCase();
+      if (ch === ' ' || ch === omitChar) {
+        responses.push('__OMIT__');
+      } else if (ch === notAdminChar) {
+        responses.push('__NOTADMIN__');
+      } else {
+        responses.push(ch);
+      }
+    }
+    respondents.push({ id: id || `P${String(respondents.length + 1).padStart(2, '0')}`, responses });
+  }
+
+  return {
+    itemNames,
+    respondents,
+    keys,
+    scoredList,
+    optionLists,
+    omitChar,
+    notAdminChar,
+    idCols,
+    isCTTFormat: true
+  };
+}
+
+// Pure-JS XLSX Reader (ZIP Central Directory + browser DecompressionStream)
+async function inflateRawBytes(compressed) {
+  if (typeof DecompressionStream === 'undefined') {
+    throw new Error('Browser ini tidak mendukung pembacaan .xlsx offline. Silakan simpan file sebagai .csv atau copy-paste dari Excel.');
+  }
+  const ds = new DecompressionStream('deflate-raw');
+  const writer = ds.writable.getWriter();
+  writer.write(compressed);
+  writer.close();
+  const chunks = [];
+  const reader = ds.readable.getReader();
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+  }
+  const totalLen = chunks.reduce((s, c) => s + c.length, 0);
+  const result = new Uint8Array(totalLen);
+  let off = 0;
+  for (const c of chunks) { result.set(c, off); off += c.length; }
+  return result;
+}
+
+async function unzipEntries(arrayBuffer, matchFn) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const view = new DataView(arrayBuffer);
+
+  let eocdOffset = -1;
+  const minPos = Math.max(0, bytes.length - 65557);
+  for (let i = bytes.length - 22; i >= minPos; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
+  }
+  if (eocdOffset === -1) throw new Error('File spreadsheet (.xlsx / .ods) tidak valid (ZIP header tidak ditemukan).');
+
+  const cdEntries = view.getUint16(eocdOffset + 10, true);
+  const cdOffset = view.getUint32(eocdOffset + 16, true);
+  const decoder = new TextDecoder('utf-8');
+  const files = {};
+
+  let ptr = cdOffset;
+  for (let i = 0; i < cdEntries; i++) {
+    if (view.getUint32(ptr, true) !== 0x02014b50) break;
+    const method = view.getUint16(ptr + 10, true);
+    const compSize = view.getUint32(ptr + 20, true);
+    const nameLen = view.getUint16(ptr + 28, true);
+    const extraLen = view.getUint16(ptr + 30, true);
+    const commentLen = view.getUint16(ptr + 32, true);
+    const localHeaderOff = view.getUint32(ptr + 42, true);
+
+    const fileName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+    ptr += 46 + nameLen + extraLen + commentLen;
+
+    if (matchFn(fileName)) {
+      const lhNameLen = view.getUint16(localHeaderOff + 26, true);
+      const lhExtraLen = view.getUint16(localHeaderOff + 28, true);
+      const dataStart = localHeaderOff + 30 + lhNameLen + lhExtraLen;
+      const compData = bytes.subarray(dataStart, dataStart + compSize);
+      let raw;
+      if (method === 0) raw = compData;
+      else if (method === 8) raw = await inflateRawBytes(compData);
+      else throw new Error('Metode kompresi ZIP tidak didukung (' + method + ').');
+      files[fileName] = decoder.decode(raw);
+    }
+  }
+  return files;
+}
+
+async function unzipXlsxEntries(arrayBuffer) {
+  return unzipEntries(arrayBuffer, fileName =>
+    fileName === 'xl/sharedStrings.xml' ||
+    fileName === 'xl/workbook.xml' ||
+    fileName === 'xl/_rels/workbook.xml.rels' ||
+    /^xl\/worksheets\/sheet\d+\.xml$/i.test(fileName)
+  );
+}
+
+// Pure-JS ODS Reader (LibreOffice Calc OpenDocument Spreadsheet)
+async function parseOdsFile(arrayBuffer) {
+  const files = await unzipEntries(arrayBuffer, f => f === 'content.xml');
+  if (!files['content.xml']) throw new Error('File .ods tidak valid (content.xml tidak ditemukan).');
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(files['content.xml'], 'application/xml');
+  const TABLE_NS = 'urn:oasis:names:tc:opendocument:xmlns:table:1.0';
+  const TEXT_NS = 'urn:oasis:names:tc:opendocument:xmlns:text:1.0';
+
+  const tables = doc.getElementsByTagNameNS(TABLE_NS, 'table');
+  const firstTable = tables[0] || doc.getElementsByTagName('table:table')[0];
+  if (!firstTable) throw new Error('Sheet tidak ditemukan di dalam file .ods.');
+
+  const rowNodes = firstTable.getElementsByTagNameNS(TABLE_NS, 'table-row');
+  const rows = [];
+  let maxCol = 0;
+
+  for (let r = 0; r < rowNodes.length; r++) {
+    const rowNode = rowNodes[r];
+    const rowArr = [];
+    const children = rowNode.childNodes;
+    for (let c = 0; c < children.length; c++) {
+      const cell = children[c];
+      if (cell.nodeType !== 1 || cell.localName !== 'table-cell') continue;
+      const repAttr = cell.getAttributeNS(TABLE_NS, 'number-columns-repeated') || cell.getAttribute('table:number-columns-repeated');
+      const rep = repAttr ? parseInt(repAttr, 10) : 1;
+      const pNodes = cell.getElementsByTagNameNS(TEXT_NS, 'p');
+      const parts = [];
+      for (let k = 0; k < pNodes.length; k++) parts.push(pNodes[k].textContent || '');
+      const val = parts.join(' ').trim();
+      // Skip trailing huge empty repeat blocks in ODS
+      if (rep > 200 && val === '') continue;
+      const limit = Math.min(rep, 500);
+      for (let k = 0; k < limit; k++) rowArr.push(val);
+    }
+    // Trim trailing empty cells per row
+    while (rowArr.length > 0 && rowArr[rowArr.length - 1] === '') rowArr.pop();
+    if (rowArr.some(v => v !== '')) {
+      rows.push(rowArr);
+      if (rowArr.length > maxCol) maxCol = rowArr.length;
+    }
+  }
+
+  return rows.map(r => {
+    const filled = [];
+    for (let i = 0; i < maxCol; i++) filled.push(r[i] !== undefined ? r[i] : '');
+    return filled;
+  });
+}
+
+// Detect spreadsheet (.ods / .xlsx / .csv / paste) using 4-row CTT 3.0 header layout
+// Example (Mentahan Input.ods):
+// Row 0: 044 | O | N | 04
+// Row 1: B | A | A | B | ... (K keys)
+// Row 2: 2 | 2 | 2 | 2 | ... (K num options)
+// Row 3: Y | Y | Y | Y | ... (K Y/N flags)
+// Row 4+: 01LK | A | A | ... (ID + K answers)
+function isCTTMatrix(matrix) {
+  if (!matrix || matrix.length < 5) return false;
+  const r0 = matrix[0].map(c => String(c || '').trim()).filter(Boolean);
+  if (r0.length < 4) return false;
+  if (!/^\d+$/.test(r0[0]) || r0[1].length !== 1 || r0[2].length !== 1 || !/^\d+$/.test(r0[3])) return false;
+  const K = parseInt(r0[0], 10);
+  if (K < 2) return false;
+  const r2 = matrix[2].map(c => String(c || '').trim()).filter(Boolean);
+  const r3 = matrix[3].map(c => String(c || '').trim().toUpperCase()).filter(Boolean);
+  if (r2.length < K || r3.length < K) return false;
+  return r2.slice(0, K).every(v => /^[2-9]$/.test(v)) && r3.slice(0, K).every(v => v === 'Y' || v === 'N');
+}
+
+function parseCTTMatrix(matrix) {
+  const r0 = matrix[0].map(c => String(c || '').trim()).filter(Boolean);
+  const K = parseInt(r0[0], 10);
+  const omitChar = r0[1].toUpperCase();
+  const notAdminChar = r0[2].toUpperCase();
+  const idCols = parseInt(r0[3], 10);
+
+  // Extract K cells from rows 1, 2, 3 (handles whether col 0 is key or blank/label)
+  const extractRowK = (row, validator) => {
+    const trimmed = row.map(c => String(c || '').trim().toUpperCase());
+    if (trimmed.length >= K && trimmed.slice(0, K).every(v => v !== '' && (!validator || validator(v)))) {
+      return trimmed.slice(0, K);
+    }
+    if (trimmed.length >= K + 1 && trimmed.slice(1, K + 1).every(v => v !== '' && (!validator || validator(v)))) {
+      return trimmed.slice(1, K + 1);
+    }
+    const nonEmpty = trimmed.filter(Boolean);
+    if (nonEmpty.length >= K) return nonEmpty.slice(0, K);
+    throw new Error(`Baris header CTT di spreadsheet tidak memiliki ${K} kolom yang lengkap.`);
+  };
+
+  const keys = extractRowK(matrix[1], null);
+  const numOptionsList = extractRowK(matrix[2], v => /^[2-9]$/.test(v)).map(v => parseInt(v, 10));
+  const scoredList = extractRowK(matrix[3], v => v === 'Y' || v === 'N').map(v => v === 'Y');
+
+  const itemNames = Array.from({ length: K }, (_, i) => `Item ${i + 1}`);
+  const isNumericKeys = keys.every(k => /^[1-9]$/.test(k));
+  const optionLists = numOptionsList.map(cnt =>
+    isNumericKeys
+      ? Array.from({ length: cnt }, (_, i) => String(i + 1))
+      : Array.from({ length: cnt }, (_, i) => String.fromCharCode(65 + i))
+  );
+
+  const respondents = [];
+  for (let r = 4; r < matrix.length; r++) {
+    const row = matrix[r];
+    if (!row || row.every(c => !String(c || '').trim())) continue;
+    const id = String(row[0] || '').trim() || `P${String(respondents.length + 1).padStart(2, '0')}`;
+    const responses = [];
+    for (let j = 0; j < K; j++) {
+      const ch = String(row[j + 1] || '').trim().toUpperCase();
+      if (ch === '' || ch === omitChar) responses.push('__OMIT__');
+      else if (ch === notAdminChar) responses.push('__NOTADMIN__');
+      else responses.push(ch);
+    }
+    respondents.push({ id, responses });
+  }
+
+  return {
+    itemNames,
+    respondents,
+    keys,
+    scoredList,
+    optionLists,
+    numOptionsList,
+    omitChar,
+    notAdminChar,
+    idCols,
+    isCTTFormat: true
+  };
+}
+
+function colLettersToIndex(letters) {
+  let col = 0;
+  for (let i = 0; i < letters.length; i++) col = col * 26 + (letters.charCodeAt(i) - 64);
+  return col - 1;
+}
+
+async function parseXlsxFile(arrayBuffer) {
+  const files = await unzipXlsxEntries(arrayBuffer);
+  const parser = new DOMParser();
+
+  const sharedStrings = [];
+  if (files['xl/sharedStrings.xml']) {
+    const ssDoc = parser.parseFromString(files['xl/sharedStrings.xml'], 'application/xml');
+    const siNodes = ssDoc.getElementsByTagName('si');
+    for (let i = 0; i < siNodes.length; i++) {
+      const tNodes = siNodes[i].getElementsByTagName('t');
+      let txt = '';
+      for (let j = 0; j < tNodes.length; j++) txt += tNodes[j].textContent || '';
+      sharedStrings.push(txt);
+    }
+  }
+
+  let sheetPath = 'xl/worksheets/sheet1.xml';
+  if (files['xl/workbook.xml'] && files['xl/_rels/workbook.xml.rels']) {
+    const wbDoc = parser.parseFromString(files['xl/workbook.xml'], 'application/xml');
+    const relDoc = parser.parseFromString(files['xl/_rels/workbook.xml.rels'], 'application/xml');
+    const firstSheet = wbDoc.getElementsByTagName('sheet')[0];
+    if (firstSheet) {
+      const rId = firstSheet.getAttribute('r:id') || firstSheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      const rels = relDoc.getElementsByTagName('Relationship');
+      for (let i = 0; i < rels.length; i++) {
+        if (rels[i].getAttribute('Id') === rId) {
+          let target = rels[i].getAttribute('Target').replace(/^\/+/, '');
+          if (!target.startsWith('xl/')) target = 'xl/' + target;
+          if (files[target]) sheetPath = target;
+          break;
+        }
+      }
+    }
+  }
+  if (!files[sheetPath]) {
+    const fallback = Object.keys(files).find(k => k.startsWith('xl/worksheets/'));
+    if (!fallback) throw new Error('Worksheet tidak ditemukan di dalam file .xlsx.');
+    sheetPath = fallback;
+  }
+
+  const sheetDoc = parser.parseFromString(files[sheetPath], 'application/xml');
+  const rowNodes = sheetDoc.getElementsByTagName('row');
+  const rows = [];
+  let maxCol = 0;
+
+  for (let r = 0; r < rowNodes.length; r++) {
+    const cNodes = rowNodes[r].getElementsByTagName('c');
+    const rowArr = [];
+    for (let c = 0; c < cNodes.length; c++) {
+      const cell = cNodes[c];
+      const ref = cell.getAttribute('r') || '';
+      const match = /^([A-Z]+)\d+$/i.exec(ref);
+      const colIdx = match ? colLettersToIndex(match[1].toUpperCase()) : c;
+      const type = cell.getAttribute('t');
+      let val = '';
+      if (type === 's') {
+        const vNode = cell.getElementsByTagName('v')[0];
+        const idx = vNode ? parseInt(vNode.textContent, 10) : -1;
+        val = (idx >= 0 && idx < sharedStrings.length) ? sharedStrings[idx] : '';
+      } else if (type === 'inlineStr') {
+        const tNodes = cell.getElementsByTagName('t');
+        for (let k = 0; k < tNodes.length; k++) val += tNodes[k].textContent || '';
+      } else {
+        const vNode = cell.getElementsByTagName('v')[0];
+        val = vNode ? (vNode.textContent || '') : '';
+      }
+      rowArr[colIdx] = String(val).trim();
+      if (colIdx + 1 > maxCol) maxCol = colIdx + 1;
+    }
+    if (rowArr.some(v => v !== undefined && v !== '')) rows.push(rowArr);
+  }
+
+  return rows.map(r => {
+    const filled = [];
+    for (let i = 0; i < maxCol; i++) filled.push(r[i] !== undefined ? r[i] : '');
+    return filled;
+  });
+}
+
+/* ============================================================================
+   2. PSYCHOMETRIC ENGINE (CTT + CTT 4.3 COMPATIBLE FORMULAS)
+   ============================================================================ */
+
+function pearsonCorrelation(x, y) {
+  const n = x.length;
+  if (n < 2) return NaN;
+  let sumX = 0, sumY = 0;
+  for (let i = 0; i < n; i++) { sumX += x[i]; sumY += y[i]; }
+  const meanX = sumX / n, meanY = sumY / n;
+  let num = 0, denX = 0, denY = 0;
+  for (let i = 0; i < n; i++) {
+    const dx = x[i] - meanX;
+    const dy = y[i] - meanY;
+    num += dx * dy;
+    denX += dx * dx;
+    denY += dy * dy;
+  }
+  if (denX === 0 || denY === 0) return NaN;
+  return num / Math.sqrt(denX * denY);
+}
+
+// Acklam's inverse standard normal CDF approximation (accurate to ~1e-9)
+function normInv(p) {
+  if (p <= 0 || p >= 1) return NaN;
+  const a1 = -3.969683028665376e+01, a2 =  2.209460984245205e+02, a3 = -2.759285104469687e+02;
+  const a4 =  1.383577518672690e+02, a5 = -3.066479806614716e+01, a6 =  2.506628277459239e+00;
+  const b1 = -5.447609879822406e+01, b2 =  1.615858368580409e+02, b3 = -1.556989798598866e+02;
+  const b4 =  6.680131188771972e+01, b5 = -1.328068155288572e+01;
+  const c1 = -7.784894002430293e-03, c2 = -3.223964580411365e-01, c3 = -2.400758277161838e+00;
+  const c4 = -2.549732539343734e+00, c5 =  4.374664141464968e+00, c6 =  2.938163982698783e+00;
+  const d1 =  7.784695709041462e-03, d2 =  3.224671290700398e-01, d3 =  2.445134137142996e+00;
+  const d4 =  3.754408661907416e+00;
+  const pLow = 0.02425, pHigh = 1 - pLow;
+  let q, r;
+  if (p < pLow) {
+    q = Math.sqrt(-2 * Math.log(p));
+    return (((((c1*q + c2)*q + c3)*q + c4)*q + c5)*q + c6) / ((((d1*q + d2)*q + d3)*q + d4)*q + 1);
+  } else if (p <= pHigh) {
+    q = p - 0.5; r = q * q;
+    return (((((a1*r + a2)*r + a3)*r + a4)*r + a5)*r + a6) * q / (((((b1*r + b2)*r + b3)*r + b4)*r + b5)*r + 1);
+  } else {
+    q = Math.sqrt(-2 * Math.log(1 - p));
+    return -(((((c1*q + c2)*q + c3)*q + c4)*q + c5)*q + c6) / ((((d1*q + d2)*q + d3)*q + d4)*q + 1);
+  }
+}
+
+function normPdf(z) {
+  return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+}
+
+// Biserial correlation from point-biserial correlation and proportion p (clamped to [-1, 1] as in CTT)
+function calcBiserial(rpbis, p) {
+  if (isNaN(rpbis) || p <= 0 || p >= 1) return NaN;
+  const z = normInv(p);
+  const y = normPdf(z);
+  if (!y || isNaN(y)) return NaN;
+  const val = rpbis * Math.sqrt(p * (1 - p)) / y;
+  return Math.max(-1, Math.min(1, val));
+}
+
+function meanOf(arr) {
+  if (!arr.length) return NaN;
+  let s = 0;
+  for (let i = 0; i < arr.length; i++) s += arr[i];
+  return s / arr.length;
+}
+
+function sampleVariance(arr) {
+  const n = arr.length;
+  if (n < 2) return 0;
+  const mean = meanOf(arr);
+  let ss = 0;
+  for (let i = 0; i < n; i++) { const d = arr[i] - mean; ss += d * d; }
+  return ss / (n - 1);
+}
+
+function popVariance(arr) {
+  const n = arr.length;
+  if (n < 1) return 0;
+  const mean = meanOf(arr);
+  let ss = 0;
+  for (let i = 0; i < n; i++) { const d = arr[i] - mean; ss += d * d; }
+  return ss / n;
+}
+
+function computeAlpha(itemVars, totalVar) {
+  const k = itemVars.length;
+  if (k < 2 || totalVar <= 0) return NaN;
+  let sumItemVar = 0;
+  for (let j = 0; j < k; j++) sumItemVar += itemVars[j];
+  return (k / (k - 1)) * (1 - sumItemVar / totalVar);
+}
+
+function spearmanBrown(r) {
+  if (isNaN(r) || (1 + r) === 0) return NaN;
+  return (2 * r) / (1 + r);
+}
+
+function medianOf(sortedAsc) {
+  const n = sortedAsc.length;
+  if (!n) return NaN;
+  const mid = Math.floor(n / 2);
+  return (n % 2 === 1) ? sortedAsc[mid] : (sortedAsc[mid - 1] + sortedAsc[mid]) / 2;
+}
+
+function calcRpbisWithMode(indicator, targetScores, formulaMode) {
+  const r = pearsonCorrelation(indicator, targetScores);
+  if (isNaN(r)) return NaN;
+  if (formulaMode === 'CTT') {
+    // CTT 4.3 computes point-biserial using population p*q with sample SD_total,
+    // which equals Pearson r * sqrt(N / (N - 1))
+    const n = indicator.length;
+    return n > 1 ? Math.max(-1, Math.min(1, r * Math.sqrt(n / (n - 1)))) : r;
+  }
+  return r;
+}
+
+function inferOptionSet(optSetPref, key, observedList) {
+  const obsSet = new Set(observedList.filter(v => v !== '__OMIT__' && v !== '__NOTADMIN__'));
+  if (key) obsSet.add(key);
+
+  if (optSetPref === 'ABCD') return ['A', 'B', 'C', 'D'];
+  if (optSetPref === 'ABCDE') return ['A', 'B', 'C', 'D', 'E'];
+  if (optSetPref === '1234') return ['1', '2', '3', '4'];
+  if (optSetPref === '12345') return ['1', '2', '3', '4', '5'];
+  if (optSetPref === 'observed') return Array.from(obsSet).sort();
+
+  // Auto: detect if all are single letters A-E or digits 1-5
+  const arr = Array.from(obsSet);
+  if (arr.length > 0 && arr.every(v => /^[A-E]$/.test(v))) {
+    const maxChar = arr.reduce((m, v) => Math.max(m, v.charCodeAt(0)), 68); // at least D
+    const out = [];
+    for (let c = 65; c <= maxChar; c++) out.push(String.fromCharCode(c));
+    return out;
+  }
+  if (arr.length > 0 && arr.every(v => /^[1-5]$/.test(v))) {
+    const maxNum = arr.reduce((m, v) => Math.max(m, parseInt(v, 10)), 4); // at least 4
+    const out = [];
+    for (let d = 1; d <= maxNum; d++) out.push(String(d));
+    return out;
+  }
+  return arr.sort();
+}
+
+function analyzeDataset({ mode, itemNames, respondents, keys, scoredList, optionLists, config }) {
+  const N = respondents.length;
+  const K = itemNames.length;
+  const isMC = (mode === 'mc' || mode === 'CTT');
+  const formulaMode = config.formulaMode || 'CTT';
+
+  if (N < 3) throw new Error('Minimal diperlukan 3 peserta untuk melakukan analisis butir soal.');
+  if (K < 2) throw new Error('Minimal diperlukan 2 butir soal untuk analisis reliabilitas.');
+
+  const isScored = scoredList && scoredList.length === K ? scoredList : new Array(K).fill(true);
+  const scoredIndices = [];
+  for (let j = 0; j < K; j++) if (isScored[j]) scoredIndices.push(j);
+  const KScored = scoredIndices.length;
+  if (KScored < 2) throw new Error('Minimal diperlukan 2 soal bertanda Y (Scored) untuk menghitung skor total dan reliabilitas.');
+
+  // Score matrix & status
+  const scores = [];        // 0 or 1 (null if Not Admin)
+  const rawNorm = [];       // normalized option or '__OMIT__' or '__NOTADMIN__'
+  const totalScores = new Array(N).fill(0);
+  const omitCountsResp = new Array(N).fill(0);
+
+  for (let i = 0; i < N; i++) {
+    const rowScores = new Array(K);
+    const rowRaw = new Array(K);
+    let tot = 0, omits = 0;
+    for (let j = 0; j < K; j++) {
+      const cell = (respondents[i].responses[j] || '').trim().toUpperCase();
+      if (cell === '__NOTADMIN__') {
+        rowRaw[j] = '__NOTADMIN__';
+        rowScores[j] = null;
+      } else if (cell === '' || cell === '-' || cell === 'NA' || cell === 'NULL' || cell === '__OMIT__') {
+        rowRaw[j] = '__OMIT__';
+        rowScores[j] = 0;
+        omits++;
+      } else if (isMC) {
+        rowRaw[j] = cell;
+        const key = (keys[j] || '').trim().toUpperCase();
+        rowScores[j] = (key !== '' && cell === key) ? 1 : 0;
+      } else {
+        rowRaw[j] = cell;
+        const num = Number(cell.replace(',', '.'));
+        if (isNaN(num) || (num !== 0 && num !== 1)) {
+          throw new Error(`Nilai tidak valid pada peserta "${respondents[i].id}", soal "${itemNames[j]}": "${cell}". Mode Biner hanya menerima 0 atau 1 (atau kosong).`);
+        }
+        rowScores[j] = num;
+      }
+      if (isScored[j] && rowScores[j] !== null) tot += rowScores[j];
+    }
+    scores.push(rowScores);
+    rawNorm.push(rowRaw);
+    totalScores[i] = tot;
+    omitCountsResp[i] = omits;
+  }
+
+  // Test Summary stats (across scored items)
+  const totalMean = meanOf(totalScores);
+  const totalVarPop = popVariance(totalScores);
+  const totalVarSample = sampleVariance(totalScores);
+  const totalVar = (formulaMode === 'CTT36') ? totalVarPop : totalVarSample;
+  const totalSD = Math.sqrt(totalVar);
+  const sortedScoresAsc = [...totalScores].sort((a, b) => a - b);
+  const totalMin = sortedScoresAsc[0];
+  const totalMax = sortedScoresAsc[N - 1];
+  const totalMedian = medianOf(sortedScoresAsc);
+
+  // Skewness & Excess Kurtosis (population moments, matching CTT 3.6)
+  let m3 = 0, m4 = 0;
+  for (let i = 0; i < N; i++) {
+    const d = totalScores[i] - totalMean;
+    m3 += d * d * d;
+    m4 += d * d * d * d;
+  }
+  const skew = totalVarPop > 0 ? (m3 / N) / Math.pow(totalVarPop, 1.5) : NaN;
+  const kurtosis = totalVarPop > 0 ? (m4 / N) / (totalVarPop * totalVarPop) - 3 : NaN;
+
+  // Item columns & variances for scored items
+  const scoredItemVars = [];
+  const scoredItemScoreCols = {};
+  for (const j of scoredIndices) {
+    const col = [];
+    for (let i = 0; i < N; i++) col.push(scores[i][j] === null ? 0 : scores[i][j]);
+    scoredItemScoreCols[j] = col;
+    // CTT 3.6 uses population p*q with population total variance (identical to sample/sample);
+    // CTT 4.3 uses population p*q with sample total variance;
+    // Standard CTT uses sample item variance with sample total variance.
+    scoredItemVars.push((formulaMode === 'CTT' || formulaMode === 'CTT36') ? popVariance(col) : sampleVariance(col));
+  }
+
+  const alpha = computeAlpha(scoredItemVars, totalVar);
+  const sem = (!isNaN(alpha) && alpha <= 1) ? totalSD * Math.sqrt(Math.max(0, 1 - alpha)) : NaN;
+
+  // Split-Half Reliabilities (First-Last & Odd-Even) + Spearman-Brown (Table 3 CTT)
+  const halfMid = Math.floor(KScored / 2);
+  const firstHalf = new Array(N).fill(0), lastHalf = new Array(N).fill(0);
+  const oddHalf = new Array(N).fill(0), evenHalf = new Array(N).fill(0);
+  for (let i = 0; i < N; i++) {
+    scoredIndices.forEach((j, pos) => {
+      const s = scores[i][j] === null ? 0 : scores[i][j];
+      if (pos < halfMid) firstHalf[i] += s; else lastHalf[i] += s;
+      if (pos % 2 === 0) oddHalf[i] += s; else evenHalf[i] += s;
+    });
+  }
+  const splitFirstLast = pearsonCorrelation(firstHalf, lastHalf);
+  const sbFirstLast = spearmanBrown(splitFirstLast);
+  const splitOddEven = pearsonCorrelation(oddHalf, evenHalf);
+  const sbOddEven = spearmanBrown(splitOddEven);
+
+  // Upper & Lower Groups (default 27%) + 5 Quantile Groups (0-20% .. 80-100%)
+  const uliFraction = Math.min(0.5, Math.max(0.1, (config.uliPct || 27) / 100));
+  const rankedDesc = Array.from({ length: N }, (_, i) => i)
+    .sort((a, b) => totalScores[b] - totalScores[a] || a - b);
+  const rankedAsc = [...rankedDesc].reverse();
+
+  const groupTag = new Array(N).fill('Tengah');
+  const upperSet = new Set();
+  const lowerSet = new Set();
+  let lowCutoff = totalMin;
+  let highCutoff = totalMax;
+
+  if (formulaMode === 'CTT36') {
+    // CTT 3.6 Ability Grouping: score-cutoff including all ties at the ~27% boundary
+    const targetN = N * uliFraction;
+    const freqMap = new Map();
+    for (const s of totalScores) freqMap.set(s, (freqMap.get(s) || 0) + 1);
+    const uniqAsc = Array.from(freqMap.keys()).sort((a, b) => a - b);
+
+    let cumLow = 0;
+    for (const s of uniqAsc) {
+      cumLow += freqMap.get(s);
+      lowCutoff = s;
+      if (cumLow >= targetN) break;
+    }
+    let cumHigh = 0;
+    for (let u = uniqAsc.length - 1; u >= 0; u--) {
+      const s = uniqAsc[u];
+      cumHigh += freqMap.get(s);
+      highCutoff = s;
+      if (cumHigh >= targetN) break;
+    }
+    // Prevent overlap if scores are heavily concentrated on a single score
+    if (lowCutoff >= highCutoff && uniqAsc.length > 1) {
+      highCutoff = uniqAsc[uniqAsc.length - 1];
+      lowCutoff = uniqAsc[0];
+    }
+    for (let i = 0; i < N; i++) {
+      if (totalScores[i] >= highCutoff) { upperSet.add(i); groupTag[i] = 'Atas'; }
+      else if (totalScores[i] <= lowCutoff) { lowerSet.add(i); groupTag[i] = 'Bawah'; }
+    }
+  } else {
+    const fixedSize = Math.max(1, Math.min(Math.floor(N / 2), Math.round(N * uliFraction)));
+    for (let r = 0; r < fixedSize; r++) {
+      upperSet.add(rankedDesc[r]);
+      groupTag[rankedDesc[r]] = 'Atas';
+    }
+    for (let r = N - fixedSize; r < N; r++) {
+      lowerSet.add(rankedDesc[r]);
+      groupTag[rankedDesc[r]] = 'Bawah';
+    }
+    highCutoff = totalScores[rankedDesc[fixedSize - 1]];
+    lowCutoff = totalScores[rankedDesc[N - fixedSize]];
+  }
+  const groupSize = upperSet.size;
+  const lowGroupN = lowerSet.size;
+  const highGroupN = upperSet.size;
+
+  // 5 Quantile bins (Q1=0-20% lowest .. Q5=80-100% highest)
+  const qLabels = ['0–20%', '20–40%', '40–60%', '60–80%', '80–100%'];
+  const quantileOfResp = new Array(N).fill(0);
+  const quantileSizes = [0, 0, 0, 0, 0];
+  for (let rankAsc = 0; rankAsc < N; rankAsc++) {
+    const qIdx = Math.min(4, Math.floor((rankAsc * 5) / N));
+    quantileOfResp[rankedAsc[rankAsc]] = qIdx;
+    quantileSizes[qIdx]++;
+  }
+
+  const respondentResults = rankedDesc.map((idx, rankPos) => ({
+    rank: rankPos + 1,
+    id: respondents[idx].id,
+    score: totalScores[idx],
+    pct: (totalScores[idx] / KScored) * 100,
+    omits: omitCountsResp[idx],
+    group: groupTag[idx],
+    quantile: qLabels[quantileOfResp[idx]]
+  }));
+
+  // Per-Item Analysis
+  const items = [];
+  for (let j = 0; j < K; j++) {
+    const scored = isScored[j];
+    const validIndices = [];
+    let correctCount = 0, omitCount = 0, notAdminCount = 0;
+    let upperCorrect = 0, upperValid = 0, lowerCorrect = 0, lowerValid = 0;
+
+    for (let i = 0; i < N; i++) {
+      if (rawNorm[i][j] === '__NOTADMIN__') {
+        notAdminCount++;
+        continue;
+      }
+      validIndices.push(i);
+      const s = scores[i][j];
+      correctCount += s;
+      if (rawNorm[i][j] === '__OMIT__') omitCount++;
+      if (upperSet.has(i)) { upperValid++; upperCorrect += s; }
+      if (lowerSet.has(i)) { lowerValid++; lowerCorrect += s; }
+    }
+
+    const nValid = validIndices.length;
+    const p = nValid > 0 ? correctCount / nValid : NaN;
+
+    const itemCol = validIndices.map(i => scores[i][j]);
+    const totCol = validIndices.map(i => totalScores[i]);
+    const restCol = validIndices.map(i => scored ? (totalScores[i] - scores[i][j]) : totalScores[i]);
+
+    // CTT 3.6 default: Correction for Spuriousness = NO (uncorrected RIT)
+    const targetColForCorr = (formulaMode === 'CTT36') ? totCol : restCol;
+    const rpbis = calcRpbisWithMode(itemCol, targetColForCorr, formulaMode);
+    const rbis = calcBiserial(rpbis, p);
+    const rit = calcRpbisWithMode(itemCol, totCol, formulaMode);
+    const uli = (upperValid > 0 && lowerValid > 0) ? (upperCorrect / upperValid) - (lowerCorrect / lowerValid) : NaN;
+
+    // Alpha if item deleted (only for scored items)
+    let alphaDrop = NaN;
+    if (scored && KScored > 2) {
+      const restAll = [];
+      for (let i = 0; i < N; i++) restAll.push(totalScores[i] - (scores[i][j] === null ? 0 : scores[i][j]));
+      const restVar = (formulaMode === 'CTT36') ? popVariance(restAll) : sampleVariance(restAll);
+      const posInScored = scoredIndices.indexOf(j);
+      const otherVars = scoredItemVars.filter((_, idx) => idx !== posInScored);
+      alphaDrop = computeAlpha(otherVars, restVar);
+    }
+
+    // Difficulty category
+    let diffCat, diffLevel;
+    if (isNaN(p)) { diffCat = '-'; diffLevel = 'neutral'; }
+    else if (p < config.veryHard) { diffCat = 'Sangat Sukar'; diffLevel = 'danger'; }
+    else if (p < config.hard) { diffCat = 'Sukar'; diffLevel = 'warning'; }
+    else if (p <= config.easy) { diffCat = 'Sedang (Ideal)'; diffLevel = 'success'; }
+    else if (p <= config.veryEasy) { diffCat = 'Mudah'; diffLevel = 'info'; }
+    else { diffCat = 'Sangat Mudah'; diffLevel = 'warning'; }
+
+    // Discrimination category
+    let discCat, discLevel;
+    if (isNaN(rpbis)) { discCat = 'Konstan (Var 0)'; discLevel = 'danger'; }
+    else if (rpbis < 0) { discCat = 'Negatif'; discLevel = 'danger'; }
+    else if (rpbis < config.discLow) { discCat = 'Rendah'; discLevel = 'warning'; }
+    else if (rpbis < config.discGood) { discCat = 'Cukup'; discLevel = 'info'; }
+    else { discCat = 'Baik'; discLevel = 'success'; }
+
+    // Option Statistics & Quantile Plot Data (MC / CTT)
+    let distractors = [];
+    let suspectWrongKey = false;
+    let ineffectiveDistCount = 0;
+    const key = isMC ? (keys[j] || '').trim().toUpperCase() : '-';
+
+    if (isMC) {
+      const itemRawAll = validIndices.map(i => rawNorm[i][j]);
+      let optList;
+      if (optionLists && optionLists[j] && optionLists[j].length) {
+        optList = [...optionLists[j]];
+        // Add any unexpected observed responses too
+        for (const v of itemRawAll) {
+          if (v !== '__OMIT__' && v !== '__NOTADMIN__' && !optList.includes(v)) optList.push(v);
+        }
+      } else {
+        optList = inferOptionSet(config.optSet || 'auto', key, itemRawAll);
+      }
+
+      const validQCounts = [0, 0, 0, 0, 0];
+      for (const i of validIndices) validQCounts[quantileOfResp[i]]++;
+
+      const buildOptionStat = (optCode, label, isSpecial) => {
+        const indicator = [];
+        const pickedTotals = [];
+        const qPicked = [0, 0, 0, 0, 0];
+        let cnt = 0, lowPicked = 0, highPicked = 0;
+
+        for (let vi = 0; vi < validIndices.length; vi++) {
+          const i = validIndices[vi];
+          const picked = (rawNorm[i][j] === optCode) ? 1 : 0;
+          indicator.push(picked);
+          if (picked) {
+            cnt++;
+            pickedTotals.push(totalScores[i]);
+            qPicked[quantileOfResp[i]]++;
+            if (lowerSet.has(i)) lowPicked++;
+            if (upperSet.has(i)) highPicked++;
+          }
+        }
+        const prop = nValid > 0 ? cnt / nValid : 0;
+        const lowProp = lowerValid > 0 ? lowPicked / lowerValid : 0;
+        const highProp = upperValid > 0 ? highPicked / upperValid : 0;
+        const optRpbis = calcRpbisWithMode(indicator, targetColForCorr, formulaMode);
+        const optRbis = calcBiserial(optRpbis, prop);
+        const optMean = pickedTotals.length > 0 ? meanOf(pickedTotals) : NaN;
+        const optSD = pickedTotals.length > 1 ? Math.sqrt(sampleVariance(pickedTotals)) : (pickedTotals.length === 1 ? 0 : NaN);
+        const qProps = qPicked.map((c, qi) => validQCounts[qi] > 0 ? c / validQCounts[qi] : 0);
+        const isKey = (!isSpecial && optCode === key);
+
+        let status = 'Efektif', statusLevel = 'success';
+        let isBetterThanKey = false;
+        if (isKey) {
+          status = '**KEY** (Kunci)';
+          statusLevel = (!isNaN(optRpbis) && optRpbis >= config.discLow) ? 'info' : 'warning';
+        } else if (isSpecial) {
+          status = prop > 0.10 ? 'Banyak Kosong' : 'Omit';
+          statusLevel = prop > 0.10 ? 'warning' : 'neutral';
+        } else {
+          // CTT Key Check (K): any distractor has higher Rpbis than key (and positive)
+          const keyR = isNaN(rpbis) ? -999 : rpbis;
+          if (!isNaN(optRpbis) && optRpbis > keyR && optRpbis > 0) {
+            status = 'Cek Kunci (R > Kunci)';
+            statusLevel = 'danger';
+            suspectWrongKey = true;
+            isBetterThanKey = true;
+          } else if (prop * 100 < config.distMin) {
+            status = cnt === 0 ? 'Tidak Dipilih (0%)' : `Lemah (<${config.distMin}%)`;
+            statusLevel = 'warning';
+            ineffectiveDistCount++;
+          } else if (!isNaN(optRpbis) && optRpbis > 0.05) {
+            status = 'Menarik Kel. Atas';
+            statusLevel = 'warning';
+          }
+        }
+
+        return {
+          option: label,
+          code: optCode,
+          isKey,
+          isSpecial,
+          isBetterThanKey,
+          count: cnt,
+          prop,
+          lowProp,
+          highProp,
+          rpbis: optRpbis,
+          rbis: optRbis,
+          mean: optMean,
+          sd: optSD,
+          qProps,
+          status,
+          statusLevel
+        };
+      };
+
+      distractors = optList.map(opt => buildOptionStat(opt, opt, false));
+      // Always include Omit/Other row (CTT standard)
+      distractors.push(buildOptionStat('__OMIT__', 'Omit', true));
+    }
+
+    // CTT Standard Flags (K, LR, LP, HP)
+    const flags = [];
+    if (suspectWrongKey) flags.push({ code: 'K', text: 'Cek Kunci', level: 'danger', filterKey: 'keycheck' });
+    if (isNaN(rpbis)) flags.push({ code: 'LR', text: 'Varians 0', level: 'danger', filterKey: 'lowdisc' });
+    else if (rpbis < 0) flags.push({ code: 'LR', text: 'R Negatif', level: 'danger', filterKey: 'lowdisc' });
+    else if (rpbis < config.discLow) flags.push({ code: 'LR', text: 'R Rendah', level: 'warning', filterKey: 'lowdisc' });
+
+    if (!isNaN(p) && p < config.veryHard) flags.push({ code: 'LP', text: 'Sangat Sukar', level: 'danger', filterKey: 'hard' });
+    else if (!isNaN(p) && p > config.veryEasy) flags.push({ code: 'HP', text: 'Sangat Mudah', level: 'warning', filterKey: 'easy' });
+
+    const overallStatus = !scored
+      ? 'pretest'
+      : (flags.some(f => f.level === 'danger') ? 'danger' : (flags.length > 0 ? 'warning' : 'good'));
+
+    items.push({
+      index: j + 1,
+      name: itemNames[j],
+      scored,
+      key,
+      n: nValid,
+      correct: correctCount,
+      omit: omitCount,
+      notAdmin: notAdminCount,
+      p,
+      diffCat,
+      diffLevel,
+      rpbis,
+      rbis,
+      rit,
+      uli,
+      discCat,
+      discLevel,
+      alphaDrop,
+      distractors,
+      suspectWrongKey,
+      ineffectiveDistCount,
+      flags,
+      flagCodes: flags.map(f => f.code).join(', '),
+      overallStatus
+    });
+  }
+
+  // Scored item averages (Table 2 CTT & Scale Statistics CTT 3.6)
+  const scoredItems = items.filter(it => it.scored);
+  const validPs = scoredItems.map(it => it.p).filter(v => !isNaN(v));
+  const validRs = scoredItems.map(it => it.rpbis).filter(v => !isNaN(v));
+  const validRbis = scoredItems.map(it => it.rbis).filter(v => !isNaN(v));
+  const meanP = meanOf(validPs);
+  const meanRpbis = meanOf(validRs);
+  const meanBiserial = meanOf(validRbis);
+
+  // Frequency distribution tables (CTT Tables 5, 6, 7)
+  const scoreFreqMap = new Map();
+  for (let s = totalMin; s <= totalMax; s++) scoreFreqMap.set(s, 0);
+  for (const s of totalScores) scoreFreqMap.set(s, (scoreFreqMap.get(s) || 0) + 1);
+  const scoreFreq = Array.from(scoreFreqMap.entries()).map(([score, count]) => ({ label: String(score), count }));
+
+  const pFreq = [];
+  for (let b = 0; b < 10; b++) {
+    const lo = b / 10, hi = (b + 1) / 10;
+    const count = validPs.filter(v => b === 9 ? (v >= lo && v <= hi) : (v >= lo && v < hi)).length;
+    pFreq.push({ label: `${lo.toFixed(1)} – ${hi.toFixed(1)}`, count });
+  }
+
+  const rBins = [-0.4,-0.3,-0.2,-0.1,0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9];
+  const rFreq = [];
+  for (let b = 0; b < rBins.length; b++) {
+    const lo = rBins[b], hi = Number((lo + 0.1).toFixed(1));
+    const count = validRs.filter(v => {
+      if (b === 0) return v < hi;
+      if (b === rBins.length - 1) return v >= lo;
+      return v >= lo && v < hi;
+    }).length;
+    const lbl = b === 0 ? `< ${hi.toFixed(1)}` : `${lo.toFixed(1)} – ${hi.toFixed(1)}`;
+    rFreq.push({ label: lbl, count });
+  }
+
+  return {
+    mode,
+    formulaMode,
+    N,
+    K,
+    KScored,
+    groupSize,
+    uliPct: config.uliPct,
+    qLabels,
+    summary: {
+      mean: totalMean,
+      meanPct: (totalMean / KScored) * 100,
+      median: totalMedian,
+      variance: totalVar,
+      sd: totalSD,
+      skew,
+      kurtosis,
+      min: totalMin,
+      max: totalMax,
+      meanP,
+      meanRpbis,
+      meanBiserial,
+      lowCutoff,
+      highCutoff,
+      lowGroupN,
+      highGroupN,
+      alpha,
+      sem,
+      splitFirstLast,
+      sbFirstLast,
+      splitOddEven,
+      sbOddEven,
+      goodCount: scoredItems.filter(it => it.overallStatus === 'good').length,
+      warnCount: scoredItems.filter(it => it.overallStatus === 'warning').length,
+      dangerCount: scoredItems.filter(it => it.overallStatus === 'danger').length,
+      flaggedCount: scoredItems.filter(it => it.flags.length > 0).length
+    },
+    freq: { scoreFreq, pFreq, rFreq },
+    items,
+    respondents: respondentResults,
+    totalScores,
+    config
+  };
+}
+
+/* ============================================================================
+   3. BUILT-IN SAMPLE DATASETS
+   ============================================================================ */
+
+// Exact benchmark dataset from "14 Lembar Kerja CTT 2019" (Ali Muhson, 10 items x 40 examinees)
+function getSampleCTTText() {
+  return [
+    '10 O N 03',
+    'BCDCBABBAA',
+    '4444444444',
+    'YYYYYYYYYY',
+    '01 CACCDABAAA', '02 BCDCBADCAA', '03 BABDDBABAD', '04 BADCBABCAD', '05 BAABBABABD',
+    '06 BAACBABCAA', '07 BCABDABCAA', '08 BABCBABBAA', '09 BADCBACCAD', '10 BCABDABCAA',
+    '11 BADBDACCAD', '12 BAACBABCAA', '13 BAABDAACAA', '14 BADCDABCAD', '15 BADCDABCAD',
+    '16 BADCDACCAA', '17 BCCCDCBAAD', '18 BADCDABCAD', '19 BAAADCBAAD', '20 BADCDACCAD',
+    '21 BACCDAABAD', '22 BADBDACCAD', '23 BAACDACCAD', '24 BADBBDACCD', '25 BADDBABAAD',
+    '26 BABDDABCDA', '27 BADDBABAAD', '28 BCCACABDCD', '29 BADDBABAAD', '30 BADDBABAAD',
+    '31 BAADDAAAAD', '32 BABBDAADAD', '33 CAACDABBAA', '34 BDABCABDBA', '35 BABBBACDDA',
+    '36 BABBDABCAD', '37 BCDDDAACAA', '38 BADDDACBDD', '39 BADBDAAOAD', '40 BAACBABADD'
+  ].join('\n');
+}
+
+function mulberry32(seed) {
+  return function() {
+    let t = seed += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function generateSamplePG() {
+  const rand = mulberry32(20261215);
+  const N = 60, K = 20;
+  const trueKeys = ['A','C','B','D','A','B','D','C','A','B','C','D','A','C','B','D','B','A','C','D'];
+  const givenKeys = [...trueKeys];
+  givenKeys[13] = 'A'; // Deliberate wrong key on Soal 14
+
+  const profiles = [
+    [-0.2, 1.5, 'normal'],    [ 0.1, 1.4, 'normal'],    [-2.4, 0.8, 'very_easy'], [ 0.4, 1.6, 'normal'],
+    [ 0.0, 1.3, 'normal'],    [ 2.1, 1.1, 'very_hard'], [-0.3, 1.5, 'normal'],    [ 0.2, 0.1, 'low_disc'],
+    [-0.1, 1.7, 'normal'],    [ 0.5, 1.3, 'normal'],    [-0.4, 1.4, 'dead_dist'], [ 0.3, 1.5, 'normal'],
+    [ 0.0, 1.6, 'normal'],    [ 0.1, 1.8, 'wrong_key'], [-0.5, 1.2, 'normal'],    [ 0.6, 1.4, 'normal'],
+    [ 1.7, 0.9, 'hard'],      [-0.2, 1.5, 'normal'],    [ 0.2, 0.2, 'low_disc'], [-0.1, 1.4, 'normal']
+  ];
+
+  const thetas = [];
+  for (let i = 0; i < N; i++) {
+    const u1 = Math.max(1e-6, rand()), u2 = rand();
+    thetas.push(Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2));
+  }
+
+  const header = ['Peserta', ...Array.from({ length: K }, (_, j) => `Soal_${String(j + 1).padStart(2, '0')}`)];
+  const keyRow = ['KUNCI', ...givenKeys];
+  const rows = [header, keyRow];
+  const opts = ['A', 'B', 'C', 'D'];
+
+  for (let i = 0; i < N; i++) {
+    const row = [`P${String(i + 1).padStart(3, '0')}`];
+    for (let j = 0; j < K; j++) {
+      const [b, a, spec] = profiles[j];
+      const trueKey = trueKeys[j];
+      const probCorrect = 1 / (1 + Math.exp(-a * (thetas[i] - b)));
+      if (rand() < 0.015 && j > 15) {
+        row.push('');
+      } else if (rand() < probCorrect) {
+        row.push(trueKey);
+      } else {
+        const wrongOpts = opts.filter(o => o !== trueKey);
+        if (spec === 'dead_dist') row.push(wrongOpts[Math.floor(rand() * 2)]);
+        else row.push(wrongOpts[Math.floor(rand() * wrongOpts.length)]);
+      }
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+function generateSampleBinary() {
+  const pg = generateSamplePG();
+  const header = pg[0].slice(0, 16);
+  const keys = pg[1].slice(1, 16);
+  const rows = [header];
+  for (let i = 2; i < pg.length; i++) {
+    const row = [pg[i][0]];
+    for (let j = 0; j < 15; j++) row.push(pg[i][j + 1] === keys[j] ? '1' : '0');
+    rows.push(row);
+  }
+  return rows;
+}
+
+/* ============================================================================
+   4. UI STATE, RENDERING, CHARTS & EXPORTS
+   ============================================================================ */
+
+const state = {
+  rawMatrix: null,
+  rawText: '',
+  sourceName: '',
+  mode: 'mc', // 'mc' | 'CTT' | 'binary'
+  parsed: null,
+  result: null,
+  sortCol: 'index',
+  sortAsc: true,
+  activeFilter: 'all',
+  selectedItemIdx: 0
+};
+
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 3) => (v === null || v === undefined || isNaN(v)) ? '-' : v.toFixed(d);
+const fmtPct = (v, d = 1) => (v === null || v === undefined || isNaN(v)) ? '-' : (v * 100).toFixed(d) + '%';
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showAlert(msg, type = 'error') {
+  const el = $('inputAlert');
+  el.className = `alert show alert-${type}`;
+  el.textContent = msg;
+}
+function clearAlert() {
+  const el = $('inputAlert');
+  el.className = 'alert';
+  el.textContent = '';
+}
+
+function getConfig() {
+  return {
+    formulaMode: $('cfgFormulaMode').value || 'CTT',
+    optSet: $('optSetSelect').value || 'auto',
+    veryHard: parseFloat($('cfgVeryHard').value) || 0.20,
+    hard: parseFloat($('cfgHard').value) || 0.30,
+    easy: parseFloat($('cfgEasy').value) || 0.70,
+    veryEasy: parseFloat($('cfgVeryEasy').value) || 0.85,
+    discLow: parseFloat($('cfgDiscLow').value) || 0.20,
+    discGood: parseFloat($('cfgDiscGood').value) || 0.30,
+    uliPct: parseFloat($('cfgUliPct').value) || 27,
+    distMin: parseFloat($('cfgDistMin').value) || 5
+  };
+}
+
+function parseKeyString(str, expectedK) {
+  const cleaned = str.trim().toUpperCase();
+  if (!cleaned) return [];
+  if (/[,;\t\s]/.test(cleaned)) return cleaned.split(/[,;\t\s]+/).filter(Boolean);
+  if (cleaned.length === expectedK) return cleaned.split('');
+  return cleaned.split('');
+}
+
+function buildParsedFromMatrix(matrix) {
+  if (!matrix || matrix.length < 2) {
+    throw new Error('Data terlalu sedikit. Pastikan file/teks memiliki minimal beberapa baris peserta.');
+  }
+  const hasHeader = $('chkHasHeader').checked;
+  const hasIdCol = $('chkHasIdCol').checked;
+  const mode = state.mode;
+
+  const startRow = hasHeader ? 1 : 0;
+  const colOffset = hasIdCol ? 1 : 0;
+  const totalCols = matrix[0].length;
+  const K = totalCols - colOffset;
+  if (K < 2) throw new Error('Jumlah kolom soal minimal 2. Cek apakah opsi "Kolom pertama adalah ID" sudah sesuai.');
+
+  const itemNames = [];
+  for (let j = 0; j < K; j++) {
+    const h = hasHeader ? (matrix[0][j + colOffset] || '').trim() : '';
+    itemNames.push(h || `Soal ${j + 1}`);
+  }
+
+  let keys = [];
+  const respondents = [];
+
+  for (let r = startRow; r < matrix.length; r++) {
+    const row = matrix[r];
+    if (!row || row.every(c => !c || !String(c).trim())) continue;
+
+    const idVal = hasIdCol ? String(row[0] || '').trim() : `Peserta ${respondents.length + 1}`;
+    const responses = [];
+    for (let j = 0; j < K; j++) responses.push(String(row[j + colOffset] || '').trim());
+
+    if (mode === 'mc' && respondents.length === 0 && hasIdCol &&
+        /^(KEY|KUNCI|JAWABAN|ANSWER[_\s-]?KEY)$/i.test(idVal)) {
+      keys = responses.map(v => v.toUpperCase());
+      continue;
+    }
+    respondents.push({ id: idVal || `Peserta ${respondents.length + 1}`, responses });
+  }
+
+  const manualKeyStr = $('answerKeyInput').value.trim();
+  if (mode === 'mc' && manualKeyStr) {
+    const manualKeys = parseKeyString(manualKeyStr, K);
+    if (manualKeys.length !== K) {
+      throw new Error(`Jumlah kunci jawaban (${manualKeys.length}) tidak cocok dengan jumlah soal (${K}).`);
+    }
+    keys = manualKeys;
+  }
+
+  if (mode === 'mc') {
+    if (keys.length !== K) {
+      throw new Error(`Kunci jawaban belum ditemukan untuk ${K} soal. Masukkan kunci jawaban di kolom Kunci Jawaban atau tambahkan baris pertama berlabel "KUNCI".`);
+    }
+    if (!manualKeyStr) $('answerKeyInput').value = keys.join(',');
+  }
+
+  return { itemNames, respondents, keys, scoredList: new Array(K).fill(true), optionLists: null };
+}
+
+function runAndRender(keepParsed = false) {
+  clearAlert();
+  try {
+    if (!keepParsed) {
+      const pasted = $('pasteArea').value.trim();
+      const textToCheck = pasted || state.rawText;
+      let matrix = state.rawMatrix;
+      if (pasted && !isCTTHeaderText(pasted)) {
+        matrix = parseDelimitedText(pasted);
+      }
+
+      // Auto-detect CTT 3.0 header either in plain text OR in 4-row spreadsheet (.ods/.xlsx/.csv)
+      if (textToCheck && isCTTHeaderText(textToCheck)) {
+        if (state.mode !== 'CTT') setMode('CTT');
+        state.parsed = parseCTTHeaderText(textToCheck);
+        if (!state.sourceName) state.sourceName = 'Teks Format CTT';
+      } else if (matrix && isCTTMatrix(matrix)) {
+        if (state.mode !== 'CTT') setMode('CTT');
+        state.parsed = parseCTTMatrix(matrix);
+        if (!state.sourceName) state.sourceName = 'Spreadsheet Header Klasik';
+      } else if (state.mode === 'CTT') {
+        if (!textToCheck && !matrix) {
+          throw new Error('Silakan upload file .ods / .xlsx / .txt format CTT, paste data, atau klik tombol "Contoh Format Klasik".');
+        }
+        if (textToCheck) state.parsed = parseCTTHeaderText(textToCheck);
+        else state.parsed = parseCTTMatrix(matrix);
+      } else {
+        if (!matrix) {
+          throw new Error('Silakan upload file (.ods / .xlsx / .csv / .txt), paste data, atau klik salah satu tombol Contoh di pojok kanan atas.');
+        }
+        if (pasted && !state.sourceName) state.sourceName = 'Copy-Paste Excel';
+        state.parsed = buildParsedFromMatrix(matrix);
+      }
+    }
+
+    const config = getConfig();
+    state.result = analyzeDataset({
+      mode: state.mode,
+      itemNames: state.parsed.itemNames,
+      respondents: state.parsed.respondents,
+      keys: state.parsed.keys,
+      scoredList: state.parsed.scoredList,
+      optionLists: state.parsed.optionLists,
+      config
+    });
+
+    if (state.selectedItemIdx >= state.result.K) state.selectedItemIdx = 0;
+
+    $('resultsContainer').classList.remove('hidden');
+    $('btnToggleInput').classList.remove('hidden');
+    renderAll();
+
+    const runTitle = $('runTitleInput').value.trim();
+    $('reportHeading').textContent = runTitle ? `Hasil Analisis: ${runTitle}` : '2. Hasil Analisis Psikometri';
+    const modeLabel = state.mode === 'CTT' ? 'Format Header Klasik' : (state.mode === 'mc' ? 'Pilihan Ganda' : 'Skor Biner (0/1)');
+    const fLabel = config.formulaMode === 'CTT36'
+      ? 'Rumus Klasik CTT (Uncorrected)'
+      : (config.formulaMode === 'CTT' ? 'Rumus Klasik CTT Terkoreksi' : 'Rumus Standar CTT (R/SPSS)');
+    $('datasetMeta').textContent = `Sumber: ${state.sourceName || 'Input Data'} • Mode: ${modeLabel} • ${fLabel} • ${state.result.N} Peserta × ${state.result.K} Soal (${state.result.KScored} diskor)`;
+    showAlert(`Analisis selesai: ${state.result.N} peserta, ${state.result.K} soal berhasil diproses.`, 'success');
+  } catch (err) {
+    showAlert(err.message || String(err), 'error');
+  }
+}
+
+function renderAll() {
+  renderKPIs();
+  renderReliabilityStrip();
+  renderItemsTable();
+  renderCTTTextReport();
+  renderCharts();
+  renderDistractors();
+  renderRespondents();
+}
+
+function reliabilityLabel(a) {
+  if (isNaN(a)) return { text: 'Tidak tersedia', cls: 'badge-neutral' };
+  if (a >= 0.90) return { text: 'Sangat Tinggi', cls: 'badge-success' };
+  if (a >= 0.80) return { text: 'Tinggi (Baik)', cls: 'badge-success' };
+  if (a >= 0.70) return { text: 'Cukup / Diterima', cls: 'badge-info' };
+  if (a >= 0.60) return { text: 'Sedang', cls: 'badge-warning' };
+  return { text: 'Rendah', cls: 'badge-danger' };
+}
+
+function renderKPIs() {
+  const { N, K, KScored, summary } = state.result;
+  const rel = reliabilityLabel(summary.alpha);
+  $('kpiGrid').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Peserta &amp; Soal</div>
+      <div class="kpi-value">${N} <span style="font-size:15px; font-weight:500; color:var(--text-soft);">/ ${KScored} soal</span></div>
+      <div class="kpi-sub">Low (&le;${summary.lowCutoff}): <b>${summary.lowGroupN}</b> &bull; High (&ge;${summary.highCutoff}): <b>${summary.highGroupN}</b></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Rata-rata Skor (Mean)</div>
+      <div class="kpi-value">${fmt(summary.mean, 3)} <span style="font-size:13.5px; color:var(--text-soft);">(${fmt(summary.meanPct, 1)}%)</span></div>
+      <div class="kpi-sub">SD: <b>${fmt(summary.sd, 3)}</b> &bull; Var: ${fmt(summary.variance, 3)} &bull; Skew: ${fmt(summary.skew, 3)}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Mean P &amp; Mean R-pbis</div>
+      <div class="kpi-value">${fmt(summary.meanP, 3)} <span style="font-size:15px; font-weight:500; color:var(--text-soft);">/ ${fmt(summary.meanRpbis, 3)}</span></div>
+      <div class="kpi-sub">Rata-rata tingkat kesukaran &amp; daya pembeda</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Reliabilitas (Alpha / KR-20)</div>
+      <div class="kpi-value">${fmt(summary.alpha, 3)}</div>
+      <div class="kpi-sub"><span class="badge ${rel.cls}">${rel.text}</span> &bull; SEM: <b>${fmt(summary.sem, 3)}</b></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Ringkasan Flag Soal</div>
+      <div class="kpi-value" style="font-size:17px; display:flex; gap:5px; flex-wrap:wrap; align-items:center; margin-top:7px;">
+        <span class="badge badge-success">${summary.goodCount} Baik</span>
+        <span class="badge badge-warning">${summary.warnCount} Tinjau</span>
+        <span class="badge badge-danger">${summary.dangerCount} Kritis</span>
+      </div>
+      <div class="kpi-sub" style="margin-top:4px;">Total soal dengan flag: <b>${summary.flaggedCount}</b></div>
+    </div>
+  `;
+}
+
+function renderReliabilityStrip() {
+  const s = state.result.summary;
+  $('relStrip').innerHTML = `
+    <div style="font-weight:700; font-size:13px; color:var(--text);">Statistik Tambahan &amp; Reliabilitas Belah Dua</div>
+    <div class="rel-metrics">
+      <div class="rel-item">Min / Med / Max: <b>${s.min} / ${fmt(s.median, 1)} / ${s.max}</b></div>
+      <div class="rel-item">Kurtosis: <b>${fmt(s.kurtosis, 3)}</b></div>
+      <div class="rel-item">Mean Biserial: <b>${fmt(s.meanBiserial, 3)}</b></div>
+      <div class="rel-item">S-B First-Last: <b>${fmt(s.sbFirstLast, 3)}</b></div>
+      <div class="rel-item">S-B Odd-Even: <b>${fmt(s.sbOddEven, 3)}</b></div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   4B. CLASSIC CTT 3.6 TEXT REPORT GENERATOR (IDENTICAL TO "OUTPUT S. 3")
+   ============================================================================ */
+
+function padL(s, n) { const str = String(s); return str.length >= n ? str : ' '.repeat(n - str.length) + str; }
+function padR(s, n) { const str = String(s); return str.length >= n ? str : str + ' '.repeat(n - str.length); }
+
+// Format number without leading zero before decimal point (e.g. .93, -.02, 1.00, .00)
+function fmtCTTDec(v, d = 2) {
+  if (v === null || v === undefined || isNaN(v)) return '';
+  let s = v.toFixed(d);
+  if (s === '-0.' + '0'.repeat(d)) s = '0.' + '0'.repeat(d);
+  if (s.startsWith('0.')) return s.slice(1);
+  if (s.startsWith('-0.')) return '-' + s.slice(2);
+  return s;
+}
+
+function generateCTT36ReportText(res, meta = {}) {
+  const now = new Date();
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const dateStr = `${String(now.getDate()).padStart(2,'0')} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  const timeStr = `${String(now.getHours()).padStart(2,'0')},${String(now.getMinutes()).padStart(2,'0')}`;
+  const inputName = meta.sourceName || 'INPUT.txt';
+  const outputName = meta.outputName || 'OUTPUT.txt';
+  const isUncorrected = (res.formulaMode === 'CTT36');
+  const isMC = (res.mode === 'mc' || res.mode === 'CTT');
+
+  const pageHeader = (pageNo) => [
+    `                  OpenCTT - Classical Test Theory Analysis          Page ${padL(pageNo, 2)}`,
+    `                  Conventional Item and Test Analysis Program`,
+    ``,
+    `Item analysis for data from file ${inputName}`,
+    `Date: ${dateStr}                                          Time: ${timeStr}`,
+    ``
+  ];
+
+  const pages = [];
+  let pageNo = 1;
+
+  // PAGE 1: ANALYSIS SUMMARY & CONFIGURATION
+  pages.push([
+    ...pageHeader(pageNo++),
+    `   ********************  ANALYSIS SUMMARY INFORMATION  ********************`,
+    ``,
+    `         Data (Input) File: ${inputName}`,
+    `      Analysis Output File: ${outputName}`,
+    `         Score Output File: NONE`,
+    `           Exceptions File: NONE`,
+    `    Statistics Output File: NONE`,
+    ``,
+    `  Scale Definition Codes:  DICHOT = Dichotomous   MPOINT = Multipoint/Survey`,
+    ``,
+    `  Scale:           0`,
+    `               -------`,
+    `Type of Scale   DICHOT`,
+    `N of Items      ${padL(res.KScored, 6)}`,
+    `N of Examinees  ${padL(res.N, 6)}`,
+    ``,
+    `                   *****  CONFIGURATION INFORMATION  *****`,
+    ``,
+    `             Type of Correlations:  Point-Biserial`,
+    `      Correction for Spuriousness:  ${isUncorrected ? 'NO' : 'YES'}`,
+    `                 Ability Grouping:  YES`,
+    `                Subgroup Analysis:  NO`,
+    `          Express Endorsements As:  PROPORTIONS`,
+    `       Score Group Interval Width:   1`,
+    ``
+  ].join('\r\n'));
+
+  // PAGES 2..N: ITEM & ALTERNATIVE STATISTICS (10 items per page)
+  const tableHeader = [
+    ``,
+    `                 Item Statistics             Alternative Statistics`,
+    `             -----------------------   -----------------------------------`,
+    `Seq.  Scale   Prop.   Disc.   Point           Prop. Endorsing   Point`,
+    `No.   -Item  Correct  Index   Biser.   Alt.  Total  Low   High  Biser. Key`,
+    `----  -----  -------  ------  ------   ----- -----  ----  ----  ------ ---`,
+    ``
+  ];
+
+  for (let start = 0; start < res.items.length; start += 10) {
+    const chunk = res.items.slice(start, start + 10);
+    const lines = [...pageHeader(pageNo++), ...tableHeader];
+
+    for (const it of chunk) {
+      const seqStr = padL(it.index, 3);
+      const scaleItem = padR(`0-${it.index}`, 6);
+      const propCorr = padL(fmtCTTDec(it.p, 2), 6);
+      const discIdx = padL(fmtCTTDec(it.uli, 2), 6);
+      const ptBis = padL(fmtCTTDec(it.rpbis, 2), 6);
+
+      // Build alternative rows (valid options + Other)
+      let altRows = [];
+      if (isMC && it.distractors && it.distractors.length) {
+        const normalAlts = it.distractors.filter(d => !d.isSpecial);
+        const omitAlt = it.distractors.find(d => d.isSpecial);
+        // Find best better-working alternative if CHECK THE KEY triggered
+        let bestBetter = null;
+        for (const d of normalAlts) {
+          if (d.isBetterThanKey && (!bestBetter || d.rpbis > bestBetter.rpbis)) bestBetter = d;
+        }
+        altRows = normalAlts.map(d => ({
+          label: d.option,
+          total: fmtCTTDec(d.prop, 2),
+          low: fmtCTTDec(d.lowProp, 2),
+          high: fmtCTTDec(d.highProp, 2),
+          pb: fmtCTTDec(d.rpbis, 2),
+          keyMark: d.isKey ? '*' : (d.isBetterThanKey ? '?' : ''),
+          bestBetter
+        }));
+        altRows.push({
+          label: 'Other',
+          total: fmtCTTDec(omitAlt ? omitAlt.prop : 0, 2),
+          low: fmtCTTDec(omitAlt ? omitAlt.lowProp : 0, 2),
+          high: fmtCTTDec(omitAlt ? omitAlt.highProp : 0, 2),
+          pb: omitAlt && omitAlt.count > 0 ? fmtCTTDec(omitAlt.rpbis, 2) : '',
+          keyMark: '',
+          bestBetter
+        });
+      } else {
+        altRows = [
+          { label: '1', total: fmtCTTDec(it.p, 2), low: '', high: '', pb: fmtCTTDec(it.rpbis, 2), keyMark: '*' },
+          { label: '0', total: fmtCTTDec(1 - it.p, 2), low: '', high: '', pb: fmtCTTDec(-it.rpbis, 2), keyMark: '' }
+        ];
+      }
+
+      const bestBetter = altRows[0] && altRows[0].bestBetter;
+      altRows.forEach((a, idx) => {
+        let leftPart;
+        if (idx === 0) {
+          leftPart = `${seqStr}   ${scaleItem} ${propCorr}  ${discIdx}  ${ptBis}`;
+        } else if (idx === 1 && bestBetter) {
+          leftPart = padR('           CHECK THE KEY', 35);
+        } else if (idx === 2 && bestBetter) {
+          leftPart = padR(`   ${it.key} was specified, ${bestBetter.option} works better`, 35);
+        } else {
+          leftPart = ' '.repeat(35);
+        }
+        const altLabel = a.label === 'Other' ? '  Other' : padL(a.label, 5) + '  ';
+        const rightPart = `${altLabel}${padL(a.total, 5)} ${padL(a.low, 5)} ${padL(a.high, 5)}  ${padL(a.pb, 6)}  ${padR(a.keyMark, 2)}`;
+        lines.push(`${padR(leftPart, 37)} ${rightPart}`);
+      });
+      if (bestBetter && altRows.length < 3) {
+        lines.push(`   ${it.key} was specified, ${bestBetter.option} works better`);
+      }
+      lines.push('');
+    }
+    pages.push(lines.join('\r\n'));
+  }
+
+  // SCALE STATISTICS PAGE
+  const s = res.summary;
+  pages.push([
+    ...pageHeader(pageNo++),
+    `There were ${res.N} examinees in the data file.`,
+    ``,
+    `Scale Statistics`,
+    `----------------`,
+    ``,
+    `  Scale:           0`,
+    `               -------`,
+    `N of Items      ${padL(res.KScored, 6)}`,
+    `N of Examinees  ${padL(res.N, 6)}`,
+    `Mean            ${padL(fmt(s.mean, 3), 6)}`,
+    `Variance        ${padL(fmt(s.variance, 3), 6)}`,
+    `Std. Dev.       ${padL(fmt(s.sd, 3), 6)}`,
+    `Skew            ${padL(fmt(s.skew, 3), 6)}`,
+    `Kurtosis        ${padL(fmt(s.kurtosis, 3), 6)}`,
+    `Minimum         ${padL(fmt(s.min, 3), 6)}`,
+    `Maximum         ${padL(fmt(s.max, 3), 6)}`,
+    `Median          ${padL(fmt(s.median, 3), 6)}`,
+    `Alpha           ${padL(fmt(s.alpha, 3), 6)}`,
+    `SEM             ${padL(fmt(s.sem, 3), 6)}`,
+    `Mean P          ${padL(fmt(s.meanP, 3), 6)}`,
+    `Mean Item-Tot.  ${padL(fmt(s.meanRpbis, 3), 6)}`,
+    `Mean Biserial   ${padL(fmt(s.meanBiserial, 3), 6)}`,
+    `Max Score (Low) ${padL(s.lowCutoff, 6)}`,
+    `N (Low Group)   ${padL(s.lowGroupN, 6)}`,
+    `Min Score (High)${padL(s.highCutoff, 6)}`,
+    `N (High Group)  ${padL(s.highGroupN, 6)}`,
+    ``
+  ].join('\r\n'));
+
+  // SCORE DISTRIBUTION TABLE PAGE (ASCII Histogram)
+  const distLines = [
+    ...pageHeader(pageNo++),
+    `  SCALE # 0                Score Distribution Table`,
+    ``,
+    `  Number       Freq-      Cum`,
+    `  Correct      uency      Freq     PR    PCT`,
+    `  -------     -------    ------   ----   ----`,
+    `   . . . No examinees below this score . . .`
+  ];
+  const minPlot = Math.max(0, s.min - 1);
+  const maxPlot = Math.min(res.KScored, s.max + 2);
+  const scoreCounts = new Map();
+  for (const sc of res.totalScores) scoreCounts.set(sc, (scoreCounts.get(sc) || 0) + 1);
+  let cum = 0;
+  for (let sc = minPlot; sc <= maxPlot; sc++) {
+    const f = scoreCounts.get(sc) || 0;
+    cum += f;
+    const pr = Math.max(1, Math.min(99, Math.round((cum / res.N) * 100)));
+    const pct = Math.round((f / res.N) * 100);
+    const bar = '#'.repeat(Math.min(40, pct));
+    const axisTick = (sc % 5 === 0) ? '+' : '|';
+    distLines.push(`${padL(sc, 7)}${padL(f, 13)}${padL(cum, 11)}${padL(pr, 6)}${padL(pct, 7)}      ${axisTick}${bar}`);
+  }
+  distLines.push(`   . . . No examinees above this score . . .      |`);
+  distLines.push(`                                                  |----+----+----+----+----+`);
+  distLines.push(`                                                      5    10   15   20   25`);
+  distLines.push(`                                                    Percentage of Examinees`);
+  pages.push(distLines.join('\r\n'));
+
+  return pages.join('\r\n\f\r\n');
+}
+
+function renderCTTTextReport() {
+  if (!state.result) return;
+  const runTitle = $('runTitleInput').value.trim();
+  const txt = generateCTT36ReportText(state.result, {
+    sourceName: state.sourceName || 'INPUT.txt',
+    outputName: runTitle ? `OUTPUT_${runTitle}.txt` : 'OUTPUT_CTT.txt'
+  });
+  $('CTTReportPre').textContent = txt;
+}
+
+function buildCTTInputTxt(parsed) {
+  const K = parsed.itemNames.length;
+  const omitChar = parsed.omitChar || 'O';
+  const notAdminChar = parsed.notAdminChar || 'N';
+  const maxIdLen = parsed.respondents.reduce((m, r) => Math.max(m, String(r.id).length), 2);
+  const idCols = Math.max(parsed.idCols || 0, maxIdLen);
+
+  const numOpts = parsed.numOptionsList || parsed.keys.map((k, idx) => {
+    if (parsed.optionLists && parsed.optionLists[idx]) return parsed.optionLists[idx].length;
+    return 4;
+  });
+  const scoredFlags = (parsed.scoredList || new Array(K).fill(true)).map(b => b ? 'Y' : 'N');
+
+  const lines = [
+    `${String(K).padStart(3, '0')} ${omitChar} ${notAdminChar} ${String(idCols).padStart(2, '0')}`,
+    parsed.keys.map(k => (k || 'A')[0]).join(''),
+    numOpts.join(''),
+    scoredFlags.join('')
+  ];
+  for (const r of parsed.respondents) {
+    const idStr = padR(String(r.id).slice(0, idCols), idCols);
+    const ansStr = r.responses.map(v => {
+      if (v === '__OMIT__' || v === '') return omitChar;
+      if (v === '__NOTADMIN__') return notAdminChar;
+      return String(v).trim().toUpperCase()[0] || omitChar;
+    }).join('');
+    lines.push(idStr + ansStr);
+  }
+  return lines.join('\r\n');
+}
+
+function renderItemsTable() {
+  const res = state.result;
+  const isMC = (res.mode === 'mc' || res.mode === 'CTT');
+  $('thKey').classList.toggle('hidden', !isMC);
+  $('thAction').classList.toggle('hidden', !isMC);
+  $('pillKeyCheck').classList.toggle('hidden', !isMC);
+
+  const search = $('itemSearch').value.trim().toLowerCase();
+  const filter = state.activeFilter;
+
+  let list = res.items.filter(it => {
+    if (search && !it.name.toLowerCase().includes(search) && !String(it.index).includes(search)) return false;
+    if (filter === 'good') return it.overallStatus === 'good';
+    if (filter === 'flagged') return it.flags.length > 0;
+    if (filter === 'hard') return !isNaN(it.p) && it.p < res.config.hard;
+    if (filter === 'easy') return !isNaN(it.p) && it.p > res.config.easy;
+    if (filter === 'lowdisc') return isNaN(it.rpbis) || it.rpbis < res.config.discLow;
+    if (filter === 'keycheck') return it.suspectWrongKey;
+    return true;
+  });
+
+  const col = state.sortCol;
+  const dir = state.sortAsc ? 1 : -1;
+  list.sort((a, b) => {
+    if (col === 'name') return a.name.localeCompare(b.name) * dir;
+    const va = isNaN(a[col]) ? -999 : a[col];
+    const vb = isNaN(b[col]) ? -999 : b[col];
+    return (va - vb) * dir;
+  });
+
+  const tbody = $('itemsTableBody');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="14" class="center" style="padding:24px; color:var(--text-soft);">Tidak ada soal yang cocok dengan filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(it => {
+    const rowCls = !it.scored ? 'row-muted' : (it.overallStatus === 'danger' ? 'row-danger' : (it.overallStatus === 'warning' ? 'row-warn' : ''));
+    const flagsHtml = it.flags.length
+      ? it.flags.map(f => `<span class="badge badge-${f.level}" style="margin:1px 2px 1px 0;"><b>${f.code}</b>: ${escapeHtml(f.text)}</span>`).join('')
+      : `<span class="badge badge-success">Baik</span>`;
+
+    let keyCell = '';
+    if (isMC) {
+      const opts = it.distractors.filter(d => !d.isSpecial).map(d => d.option);
+      if (it.key && !opts.includes(it.key)) opts.unshift(it.key);
+      keyCell = `<td class="center">
+        <select class="key-select" data-item-idx="${it.index - 1}" title="Ubah kunci jawaban untuk simulasi ulang">
+          ${opts.map(o => `<option value="${escapeHtml(o)}" ${o === it.key ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}
+        </select>
+      </td>`;
+    }
+
+    const actionCell = isMC
+      ? `<td class="center no-print"><button class="btn btn-sm btn-open-dist" data-item-idx="${it.index - 1}">Opsi</button></td>`
+      : '';
+
+    return `<tr class="${rowCls}">
+      <td class="center num">${it.index}</td>
+      <td><b>${escapeHtml(it.name)}</b>${!it.scored ? ' <span class="badge badge-neutral">N / Pretest</span>' : ''}</td>
+      ${keyCell}
+      <td class="right num">${it.n}</td>
+      <td class="right num">${it.correct}</td>
+      <td class="right num">${it.omit}</td>
+      <td class="right num"><b>${fmt(it.p, 3)}</b></td>
+      <td><span class="badge badge-${it.diffLevel}">${it.diffCat}</span></td>
+      <td class="right num"><b>${fmt(it.rpbis, 3)}</b></td>
+      <td class="right num">${fmt(it.rbis, 3)}</td>
+      <td class="right num">${fmt(it.uli, 3)}</td>
+      <td class="right num">${fmt(it.alphaDrop, 3)}</td>
+      <td>${flagsHtml}</td>
+      ${actionCell}
+    </tr>`;
+  }).join('');
+
+  tbody.querySelectorAll('.key-select').forEach(sel => {
+    sel.addEventListener('change', e => {
+      const idx = parseInt(e.target.dataset.itemIdx, 10);
+      state.parsed.keys[idx] = e.target.value;
+      if (state.mode === 'mc') $('answerKeyInput').value = state.parsed.keys.join(',');
+      runAndRender(true);
+    });
+  });
+
+  tbody.querySelectorAll('.btn-open-dist').forEach(btn => {
+    btn.addEventListener('click', e => {
+      state.selectedItemIdx = parseInt(e.target.dataset.itemIdx, 10);
+      activateTab('tab-distractors');
+      renderDistractors();
+    });
+  });
+}
+
+/* ============================================================================
+   5. INTERACTIVE SVG CHARTS & FREQUENCY TABLES
+   ============================================================================ */
+
+const tooltip = $('svgTooltip');
+function showTip(evt, html) {
+  tooltip.innerHTML = html;
+  tooltip.style.display = 'block';
+  const x = Math.min(window.innerWidth - 290, evt.clientX + 14);
+  const y = Math.min(window.innerHeight - 130, evt.clientY + 14);
+  tooltip.style.left = x + 'px';
+  tooltip.style.top = y + 'px';
+}
+function hideTip() { tooltip.style.display = 'none'; }
+
+function renderCharts() {
+  renderDDPlot();
+  renderHistogram();
+  renderCategoryBreakdown();
+  renderFrequencyTables();
+}
+
+function renderDDPlot() {
+  const { items, config, mode } = state.result;
+  const isMC = (mode === 'mc' || mode === 'CTT');
+  const W = 620, H = 350;
+  const pad = { top: 20, right: 24, bottom: 44, left: 54 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  const validRpbis = items.map(i => i.rpbis).filter(v => !isNaN(v));
+  const minY = Math.min(-0.3, Math.floor((Math.min(0, ...validRpbis) - 0.1) * 10) / 10);
+  const maxY = Math.max(0.8, Math.ceil((Math.max(0.6, ...validRpbis) + 0.1) * 10) / 10);
+
+  const sx = p => pad.left + p * plotW;
+  const sy = r => pad.top + ((maxY - r) / (maxY - minY)) * plotH;
+
+  const idealX = sx(config.hard);
+  const idealW = sx(config.easy) - sx(config.hard);
+  const idealY = sy(maxY);
+  const idealH = Math.max(0, sy(config.discLow) - sy(maxY));
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">`;
+  svg += `<rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="#f8fafc" stroke="#cbd5e1"/>`;
+  svg += `<rect x="${idealX}" y="${idealY}" width="${idealW}" height="${idealH}" fill="#dcfce7" opacity="0.65"/>`;
+  svg += `<text x="${idealX + idealW / 2}" y="${idealY + 15}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#15803d">ZONA IDEAL</text>`;
+
+  for (let t = 0; t <= 10; t++) {
+    const p = t / 10;
+    const x = sx(p);
+    svg += `<line x1="${x}" y1="${pad.top}" x2="${x}" y2="${pad.top + plotH}" stroke="#e2e8f0" stroke-dasharray="${t % 2 ? '2,3' : ''}"/>`;
+    if (t % 2 === 0) svg += `<text x="${x}" y="${pad.top + plotH + 16}" text-anchor="middle" font-size="11" fill="#475569">${p.toFixed(1)}</text>`;
+  }
+
+  for (let r = Math.ceil(minY / 0.2) * 0.2; r <= maxY + 0.001; r += 0.2) {
+    const y = sy(r);
+    const isZero = Math.abs(r) < 0.001;
+    svg += `<line x1="${pad.left}" y1="${y}" x2="${pad.left + plotW}" y2="${y}" stroke="${isZero ? '#94a3b8' : '#e2e8f0'}" stroke-width="${isZero ? 1.4 : 1}"/>`;
+    svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#475569">${r.toFixed(1)}</text>`;
+  }
+
+  svg += `<line x1="${pad.left}" y1="${sy(config.discLow)}" x2="${pad.left + plotW}" y2="${sy(config.discLow)}" stroke="#d97706" stroke-dasharray="5,4" stroke-width="1.2"/>`;
+  svg += `<text x="${pad.left + plotW - 4}" y="${sy(config.discLow) - 4}" text-anchor="end" font-size="10" fill="#b45309">Batas R-pbis (${config.discLow.toFixed(2)})</text>`;
+
+  svg += `<text x="${pad.left + plotW / 2}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Tingkat Kesukaran (P-value: 0 = Sukar, 1 = Mudah)</text>`;
+  svg += `<text x="15" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155" transform="rotate(-90 15 ${pad.top + plotH / 2})">Daya Pembeda (R-pbis)</text>`;
+
+  items.forEach((it, idx) => {
+    if (isNaN(it.p)) return;
+    const rVal = isNaN(it.rpbis) ? 0 : Math.max(minY, Math.min(maxY, it.rpbis));
+    const cx = sx(it.p);
+    const cy = sy(rVal);
+    const color = it.overallStatus === 'danger' ? '#dc2626' : (it.overallStatus === 'warning' ? '#d97706' : (it.scored ? '#16a34a' : '#64748b'));
+    svg += `<g class="dd-point" data-idx="${idx}" style="cursor:${isMC ? 'pointer' : 'default'};">
+      <circle cx="${cx}" cy="${cy}" r="6.5" fill="${color}" stroke="#ffffff" stroke-width="1.5" opacity="0.92"/>
+      <text x="${cx}" y="${cy - 9}" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">${it.index}</text>
+    </g>`;
+  });
+
+  svg += `</svg>`;
+  $('ddPlotContainer').innerHTML = svg;
+
+  $('ddPlotContainer').querySelectorAll('.dd-point').forEach(pt => {
+    const idx = parseInt(pt.dataset.idx, 10);
+    const it = items[idx];
+    pt.addEventListener('mousemove', e => {
+      const flagText = it.flags.length ? it.flags.map(f => `${f.code}: ${f.text}`).join(', ') : 'Baik';
+      showTip(e, `<b>${escapeHtml(it.name)}</b> (No. ${it.index})<br>P: <b>${fmt(it.p, 3)}</b> (${it.diffCat})<br>R-pbis: <b>${fmt(it.rpbis, 3)}</b> &bull; R-bis: <b>${fmt(it.rbis, 3)}</b><br>Status: <b>${escapeHtml(flagText)}</b>`);
+    });
+    pt.addEventListener('mouseleave', hideTip);
+    if (isMC) {
+      pt.addEventListener('click', () => {
+        hideTip();
+        state.selectedItemIdx = idx;
+        activateTab('tab-distractors');
+        renderDistractors();
+      });
+    }
+  });
+}
+
+function renderHistogram() {
+  const { totalScores, KScored, summary } = state.result;
+  const W = 460, H = 350;
+  const pad = { top: 24, right: 20, bottom: 44, left: 48 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  const range = Math.max(1, summary.max - summary.min);
+  let bins = [];
+  if (range <= 12) {
+    for (let s = summary.min; s <= summary.max; s++) {
+      bins.push({ start: s, end: s, label: String(s), count: totalScores.filter(v => v === s).length });
+    }
+  } else {
+    const binCount = Math.min(12, Math.max(6, Math.ceil(Math.sqrt(totalScores.length))));
+    const binWidth = Math.max(1, Math.ceil((range + 1) / binCount));
+    for (let start = summary.min; start <= summary.max; start += binWidth) {
+      const end = Math.min(summary.max, start + binWidth - 1);
+      bins.push({
+        start, end,
+        label: start === end ? `${start}` : `${start}-${end}`,
+        count: totalScores.filter(v => v >= start && v <= end).length
+      });
+    }
+  }
+
+  const maxCount = Math.max(1, ...bins.map(b => b.count));
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">`;
+  svg += `<rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="#f8fafc" stroke="#cbd5e1"/>`;
+
+  const yTicks = 5;
+  for (let i = 0; i <= yTicks; i++) {
+    const val = Math.round((maxCount / yTicks) * i);
+    const y = pad.top + plotH - (val / maxCount) * plotH;
+    svg += `<line x1="${pad.left}" y1="${y}" x2="${pad.left + plotW}" y2="${y}" stroke="#e2e8f0"/>`;
+    svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#475569">${val}</text>`;
+  }
+
+  const barSlot = plotW / bins.length;
+  bins.forEach((b, i) => {
+    const bh = (b.count / maxCount) * plotH;
+    const x = pad.left + i * barSlot + 3;
+    const w = Math.max(4, barSlot - 6);
+    const y = pad.top + plotH - bh;
+    svg += `<g class="hist-bar" data-label="${b.label}" data-count="${b.count}">
+      <rect x="${x}" y="${y}" width="${w}" height="${bh}" rx="3" fill="#3b82f6" opacity="0.86"/>
+      ${b.count > 0 ? `<text x="${x + w / 2}" y="${y - 4}" text-anchor="middle" font-size="10.5" fill="#1e293b">${b.count}</text>` : ''}
+      <text x="${x + w / 2}" y="${pad.top + plotH + 15}" text-anchor="middle" font-size="10.5" fill="#475569">${b.label}</text>
+    </g>`;
+  });
+
+  // Mean marker mapped to bin coordinate space
+  const minVal = bins[0].start;
+  const maxVal = bins[bins.length - 1].end + 1;
+  const meanX = pad.left + ((summary.mean - minVal + 0.5) / Math.max(1, maxVal - minVal)) * plotW;
+  const clampedMeanX = Math.max(pad.left + 2, Math.min(pad.left + plotW - 2, meanX));
+  svg += `<line x1="${clampedMeanX}" y1="${pad.top}" x2="${clampedMeanX}" y2="${pad.top + plotH}" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,3"/>`;
+  svg += `<text x="${Math.min(pad.left + plotW - 4, clampedMeanX + 5)}" y="${pad.top + 14}" font-size="11" font-weight="700" fill="#dc2626">Mean: ${fmt(summary.mean, 2)}</text>`;
+
+  svg += `<text x="${pad.left + plotW / 2}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Skor Benar (maks ${KScored})</text>`;
+  svg += `<text x="14" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155" transform="rotate(-90 14 ${pad.top + plotH / 2})">Jumlah Peserta</text>`;
+  svg += `</svg>`;
+
+  $('histContainer').innerHTML = svg;
+  $('histContainer').querySelectorAll('.hist-bar').forEach(bar => {
+    bar.addEventListener('mousemove', e => showTip(e, `Skor: <b>${bar.dataset.label}</b><br>Jumlah peserta: <b>${bar.dataset.count}</b>`));
+    bar.addEventListener('mouseleave', hideTip);
+  });
+}
+
+function renderCategoryBreakdown() {
+  const { items, K } = state.result;
+  const diffCounts = [
+    { label: 'Sangat Sukar (LP)', count: items.filter(i => i.diffCat === 'Sangat Sukar').length, color: '#dc2626' },
+    { label: 'Sukar', count: items.filter(i => i.diffCat === 'Sukar').length, color: '#d97706' },
+    { label: 'Sedang (Ideal)', count: items.filter(i => i.diffCat === 'Sedang (Ideal)').length, color: '#16a34a' },
+    { label: 'Mudah', count: items.filter(i => i.diffCat === 'Mudah').length, color: '#0284c7' },
+    { label: 'Sangat Mudah (HP)', count: items.filter(i => i.diffCat === 'Sangat Mudah').length, color: '#ca8a04' }
+  ];
+  const discCounts = [
+    { label: 'Baik', count: items.filter(i => i.discCat === 'Baik').length, color: '#16a34a' },
+    { label: 'Cukup', count: items.filter(i => i.discCat === 'Cukup').length, color: '#0284c7' },
+    { label: 'Rendah (LR)', count: items.filter(i => i.discCat === 'Rendah').length, color: '#d97706' },
+    { label: 'Negatif / Konstan (LR)', count: items.filter(i => i.discCat === 'Negatif' || i.discCat.startsWith('Konstan')).length, color: '#dc2626' }
+  ];
+
+  const renderGroup = (title, list) => `
+    <div class="chart-box">
+      <h3>${title}</h3>
+      <div style="margin-top:10px;">
+        ${list.map(row => {
+          const pct = (row.count / K) * 100;
+          return `<div class="bar-row">
+            <div class="bar-row-head"><span>${row.label}</span><span class="num"><b>${row.count}</b> soal (${pct.toFixed(0)}%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${row.color};"></div></div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+  $('categoryBreakdown').innerHTML =
+    renderGroup('Proporsi Kategori Tingkat Kesukaran', diffCounts) +
+    renderGroup('Proporsi Kategori Daya Pembeda', discCounts);
+}
+
+function renderFrequencyTables() {
+  const { scoreFreq, pFreq, rFreq } = state.result.freq;
+  const makeTable = (title, col1, rows) => `
+    <div class="chart-box">
+      <h3 style="margin-bottom:8px;">${title}</h3>
+      <div class="table-wrap" style="max-height:260px; overflow-y:auto;">
+        <table>
+          <thead><tr><th>${col1}</th><th class="right">Frekuensi</th></tr></thead>
+          <tbody>${rows.map(r => `<tr><td class="num">${r.label}</td><td class="right num"><b>${r.count}</b></td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  $('freqTablesGrid').innerHTML =
+    makeTable('Distribusi Frekuensi Skor Total', 'Skor', scoreFreq) +
+    makeTable('Distribusi Frekuensi Nilai P', 'Rentang P', pFreq) +
+    makeTable('Distribusi Frekuensi Nilai R-pbis', 'Rentang R-pbis', rFreq);
+}
+
+/* ============================================================================
+   6. OPTION STATISTICS & 5-GROUP QUANTILE PLOT (CTT 4.3 STYLE)
+   ============================================================================ */
+
+const OPT_COLORS = ['#991b1b', '#15803d', '#1d4ed8', '#854d0e', '#7e22ce', '#0f766e', '#64748b'];
+
+function renderDistractors() {
+  const res = state.result;
+  const isMC = (res.mode === 'mc' || res.mode === 'CTT');
+  $('distractorBinaryNotice').classList.toggle('hidden', isMC);
+  $('distractorContent').classList.toggle('hidden', !isMC);
+  if (!isMC) return;
+
+  const onlyFlagged = $('chkOnlyFlaggedDist').checked;
+  const filteredItems = res.items.filter(it => !onlyFlagged || it.flags.length > 0 || it.ineffectiveDistCount > 0);
+
+  const sidebar = $('distractorSidebar');
+  if (!filteredItems.length) {
+    sidebar.innerHTML = `<div style="padding:14px; color:var(--text-soft); font-size:13px;">Semua soal memiliki distraktor baik.</div>`;
+    $('distractorDetail').innerHTML = '';
+    return;
+  }
+
+  if (!filteredItems.some(it => it.index - 1 === state.selectedItemIdx)) {
+    state.selectedItemIdx = filteredItems[0].index - 1;
+  }
+
+  sidebar.innerHTML = filteredItems.map(it => {
+    const idx = it.index - 1;
+    const isActive = idx === state.selectedItemIdx;
+    let badge = `<span class="badge badge-success">Baik</span>`;
+    if (it.flags.length) {
+      const cls = it.overallStatus === 'danger' ? 'badge-danger' : 'badge-warning';
+      badge = `<span class="badge ${cls}">${escapeHtml(it.flagCodes)}</span>`;
+    } else if (it.ineffectiveDistCount > 0) {
+      badge = `<span class="badge badge-warning">Tinjau</span>`;
+    }
+    return `<div class="item-list-entry ${isActive ? 'active' : ''}" data-idx="${idx}">
+      <span><b>${it.index}.</b> ${escapeHtml(it.name)}</span>
+      ${badge}
+    </div>`;
+  }).join('');
+
+  sidebar.querySelectorAll('.item-list-entry').forEach(el => {
+    el.addEventListener('click', () => {
+      state.selectedItemIdx = parseInt(el.dataset.idx, 10);
+      renderDistractors();
+    });
+  });
+
+  const item = res.items[state.selectedItemIdx];
+  const flagsHtml = item.flags.length
+    ? item.flags.map(f => `<span class="badge badge-${f.level}"><b>${f.code}</b>: ${escapeHtml(f.text)}</span>`).join(' ')
+    : `<span class="badge badge-success">Baik</span>`;
+
+  // 5-Group Quantile Line Plot SVG (CTT 4.3 style!)
+  const plotOpts = item.distractors.filter(d => !d.isSpecial);
+  const W = 580, H = 250;
+  const pad = { top: 28, right: 90, bottom: 40, left: 48 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+  const xs = [0, 1, 2, 3, 4].map(i => pad.left + (i / 4) * plotW);
+  const sy = p => pad.top + plotH - p * plotH;
+
+  let qSvg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; max-width:640px; height:auto; display:block;">`;
+  qSvg += `<rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="#f8fafc" stroke="#cbd5e1"/>`;
+
+  for (let p = 0; p <= 10; p += 2) {
+    const val = p / 10;
+    const y = sy(val);
+    qSvg += `<line x1="${pad.left}" y1="${y}" x2="${pad.left + plotW}" y2="${y}" stroke="#e2e8f0"/>`;
+    qSvg += `<text x="${pad.left - 7}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#475569">${val.toFixed(1)}</text>`;
+  }
+  res.qLabels.forEach((lbl, i) => {
+    qSvg += `<line x1="${xs[i]}" y1="${pad.top}" x2="${xs[i]}" y2="${pad.top + plotH}" stroke="#f1f5f9"/>`;
+    qSvg += `<text x="${xs[i]}" y="${pad.top + plotH + 17}" text-anchor="middle" font-size="10.5" fill="#475569">${lbl}</text>`;
+  });
+  qSvg += `<text x="${pad.left + plotW / 2}" y="${H - 5}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Kelompok Kuantil Skor Peserta (Rendah &rarr; Tinggi)</text>`;
+  qSvg += `<text x="13" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155" transform="rotate(-90 13 ${pad.top + plotH / 2})">Proporsi (P)</text>`;
+
+  plotOpts.forEach((d, idx) => {
+    const color = OPT_COLORS[idx % OPT_COLORS.length];
+    const pts = d.qProps.map((p, i) => `${xs[i].toFixed(1)},${sy(p).toFixed(1)}`).join(' ');
+    const sw = d.isKey ? 3 : 1.7;
+    const dash = d.isKey ? '' : '4,2';
+    qSvg += `<polyline fill="none" stroke="${color}" stroke-width="${sw}" stroke-dasharray="${dash}" points="${pts}"/>`;
+    d.qProps.forEach((p, i) => {
+      qSvg += `<circle cx="${xs[i]}" cy="${sy(p)}" r="${d.isKey ? 4.5 : 3.2}" fill="${color}" stroke="#fff" stroke-width="1">
+        <title>OpenCTT - Analisis Butir Soal (Classical Test Theory)</title>
+      </circle>`;
+    });
+    // Legend on right side
+    const ly = pad.top + 14 + idx * 20;
+    qSvg += `<line x1="${pad.left + plotW + 12}" y1="${ly}" x2="${pad.left + plotW + 28}" y2="${ly}" stroke="${color}" stroke-width="${sw}" stroke-dasharray="${dash}"/>`;
+    qSvg += `<text x="${pad.left + plotW + 33}" y="${ly + 4}" font-size="11.5" font-weight="${d.isKey ? '700' : '500'}" fill="${color}">${escapeHtml(d.option)}${d.isKey ? ' ★' : ''}</text>`;
+  });
+  qSvg += `<text x="${pad.left}" y="15" font-size="11.5" font-weight="600" fill="#334155">Quantile Plot — ${escapeHtml(item.name)} (Garis tebal ★ = Kunci, idealnya menanjak ke kanan)</text>`;
+  qSvg += `</svg>`;
+
+  $('distractorDetail').innerHTML = `
+    <div class="chart-box">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0; font-size:16px;">${escapeHtml(item.name)} (No. ${item.index}) &mdash; Kunci: <span class="badge badge-info" style="font-size:13px;">${escapeHtml(item.key)}</span></h3>
+          <div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">
+            N: <b>${item.n}</b> &bull; P: <b>${fmt(item.p, 3)}</b> (${item.diffCat}) &bull;
+            R-pbis: <b>${fmt(item.rpbis, 3)}</b> &bull; R-bis: <b>${fmt(item.rbis, 3)}</b> &bull;
+            &alpha; w/o: <b>${fmt(item.alphaDrop, 3)}</b>
+          </div>
+        </div>
+        <div>${flagsHtml}</div>
+      </div>
+
+      ${item.suspectWrongKey ? `<div class="alert alert-error show" style="margin-bottom:12px;">
+        <b>Flag K (Cek Kunci Jawaban):</b> Terdapat distraktor yang nilai <b>R-pbis</b>-nya lebih tinggi dan positif dibanding kunci <b>${escapeHtml(item.key)}</b>. Periksa kemungkinan salah kunci (bisa disimulasikan langsung di Tab 1).
+      </div>` : ''}
+
+      <h4 style="margin:0 0 6px; font-size:13px; color:var(--text-muted);">Option Statistics</h4>
+      <div class="table-wrap" style="margin-bottom:14px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Opsi</th>
+              <th class="right">N</th>
+              <th class="right">Prop.</th>
+              <th class="right">R-pbis</th>
+              <th class="right">R-bis</th>
+              <th class="right">Mean Skor</th>
+              <th class="right">SD Skor</th>
+              <th>Evaluasi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${item.distractors.map((d, idx) => {
+              const dotColor = d.isSpecial ? '#64748b' : OPT_COLORS[idx % OPT_COLORS.length];
+              return `<tr style="${d.isKey ? 'background:#eff6ff; font-weight:600;' : ''}">
+                <td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${dotColor};margin-right:6px;"></span>${escapeHtml(d.option)} ${d.isKey ? '<span class="badge badge-info">**KEY**</span>' : ''}</td>
+                <td class="right num">${d.count}</td>
+                <td class="right num">${fmt(d.prop, 3)}</td>
+                <td class="right num">${fmt(d.rpbis, 3)}</td>
+                <td class="right num">${fmt(d.rbis, 3)}</td>
+                <td class="right num">${fmt(d.mean, 3)}</td>
+                <td class="right num">${fmt(d.sd, 3)}</td>
+                <td><span class="badge badge-${d.statusLevel}">${escapeHtml(d.status)}</span></td>
+              </tr>`;
+            }).join('')}
+            ${item.notAdmin > 0 ? `<tr style="color:var(--text-soft);"><td>Not Admin</td><td class="right num">${item.notAdmin}</td><td colspan="6">Tidak diujikan kepada peserta</td></tr>` : ''}
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-bottom:14px;">${qSvg}</div>
+
+      <h4 style="margin:0 0 6px; font-size:13px; color:var(--text-muted);">Quantile Plot Data (Proporsi Pemilih per Kelompok Kuantil)</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Opsi</th>
+              <th class="right">N</th>
+              ${res.qLabels.map(l => `<th class="right">${l}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${plotOpts.map(d => `<tr style="${d.isKey ? 'background:#eff6ff; font-weight:600;' : ''}">
+              <td>${escapeHtml(d.option)} ${d.isKey ? '<span class="badge badge-info">KEY</span>' : ''}</td>
+              <td class="right num">${d.count}</td>
+              ${d.qProps.map(q => `<td class="right num">${fmt(q, 3)}</td>`).join('')}
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderRespondents() {
+  const res = state.result;
+  const q = $('respSearch').value.trim().toLowerCase();
+  const rows = res.respondents.filter(r => !q || r.id.toLowerCase().includes(q));
+  $('respTableBody').innerHTML = rows.map(r => {
+    const gCls = r.group === 'Atas' ? 'badge-success' : (r.group === 'Bawah' ? 'badge-danger' : 'badge-neutral');
+    return `<tr>
+      <td class="center num">${r.rank}</td>
+      <td><b>${escapeHtml(r.id)}</b></td>
+      <td class="right num">${r.score} / ${res.KScored}</td>
+      <td class="right num"><b>${fmt(r.pct, 1)}</b></td>
+      <td class="right num">${r.omits}</td>
+      <td class="center"><span class="badge ${gCls}">${r.group}</span></td>
+      <td class="center num">${r.quantile}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ============================================================================
+   7. EXPORTS (NATIVE OOXML .XLSX + UTF-8 CSV + TEMPLATE .XLSX)
+   ============================================================================ */
+
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function xmlEsc(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function colIndexToLetters(idx) {
+  let s = '', n = idx + 1;
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    s = String.fromCharCode(65 + rem) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+}
+
+const CRC32_TABLE = (() => {
+  const tbl = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    tbl[i] = c >>> 0;
+  }
+  return tbl;
+})();
+
+function crc32Bytes(bytes) {
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildZipStore(entries) {
+  const enc = new TextEncoder();
+  const now = new Date();
+  const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+  const dosDate = ((Math.max(1980, now.getFullYear()) - 1980) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+
+  const localParts = [];
+  const cdParts = [];
+  let offset = 0;
+
+  for (const entry of entries) {
+    const nameBytes = enc.encode(entry.name);
+    const dataBytes = (entry.data instanceof Uint8Array) ? entry.data : enc.encode(entry.data);
+    const crc = crc32Bytes(dataBytes);
+    const size = dataBytes.length;
+
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lhv = new DataView(lh.buffer);
+    lhv.setUint32(0, 0x04034b50, true);
+    lhv.setUint16(4, 20, true);
+    lhv.setUint16(6, 0x0800, true);
+    lhv.setUint16(8, 0, true);
+    lhv.setUint16(10, dosTime, true);
+    lhv.setUint16(12, dosDate, true);
+    lhv.setUint32(14, crc, true);
+    lhv.setUint32(18, size, true);
+    lhv.setUint32(22, size, true);
+    lhv.setUint16(26, nameBytes.length, true);
+    lhv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+    localParts.push(lh, dataBytes);
+
+    const cd = new Uint8Array(46 + nameBytes.length);
+    const cdv = new DataView(cd.buffer);
+    cdv.setUint32(0, 0x02014b50, true);
+    cdv.setUint16(4, 20, true);
+    cdv.setUint16(6, 20, true);
+    cdv.setUint16(8, 0x0800, true);
+    cdv.setUint16(10, 0, true);
+    cdv.setUint16(12, dosTime, true);
+    cdv.setUint16(14, dosDate, true);
+    cdv.setUint32(16, crc, true);
+    cdv.setUint32(20, size, true);
+    cdv.setUint32(24, size, true);
+    cdv.setUint16(28, nameBytes.length, true);
+    cdv.setUint16(30, 0, true);
+    cdv.setUint16(32, 0, true);
+    cdv.setUint16(34, 0, true);
+    cdv.setUint16(36, 0, true);
+    cdv.setUint32(38, 0, true);
+    cdv.setUint32(42, offset, true);
+    cd.set(nameBytes, 46);
+    cdParts.push(cd);
+
+    offset += lh.length + size;
+  }
+
+  const cdOffset = offset;
+  const cdSize = cdParts.reduce((s, p) => s + p.length, 0);
+
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, cdOffset, true);
+  ev.setUint16(20, 0, true);
+
+  const out = new Uint8Array(cdOffset + cdSize + eocd.length);
+  let pos = 0;
+  for (const p of localParts) { out.set(p, pos); pos += p.length; }
+  for (const p of cdParts) { out.set(p, pos); pos += p.length; }
+  out.set(eocd, pos);
+  return out;
+}
+
+function buildWorksheetXml(headers, rows, freezeHeader = true) {
+  const numCols = headers.length;
+  const colWidths = headers.map(h => Math.max(8, String(h).length + 4));
+  for (const r of rows) {
+    for (let c = 0; c < numCols; c++) {
+      const len = String(r[c] === null || r[c] === undefined ? '' : r[c]).length + 3;
+      if (len > colWidths[c]) colWidths[c] = Math.min(44, len);
+    }
+  }
+
+  const colsXml = `<cols>${colWidths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>`;
+  const viewsXml = freezeHeader
+    ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
+    : `<sheetViews><sheetView workbookViewId="0"/></sheetViews>`;
+
+  const makeCell = (rowIdx, colIdx, val, isHeader) => {
+    const ref = colIndexToLetters(colIdx) + rowIdx;
+    const styleAttr = isHeader ? ' s="1"' : '';
+    if (!isHeader && typeof val === 'number' && isFinite(val)) {
+      return `<c r="${ref}"${styleAttr}><v>${val}</v></c>`;
+    }
+    const str = xmlEsc(val);
+    const spaceAttr = /^\s|\s$/.test(str) ? ' xml:space="preserve"' : '';
+    return `<c r="${ref}"${styleAttr} t="inlineStr"><is><t${spaceAttr}>${str}</t></is></c>`;
+  };
+
+  const rowXmls = [];
+  rowXmls.push(`<row r="1" ht="22" customHeight="1">${headers.map((h, c) => makeCell(1, c, h, true)).join('')}</row>`);
+  for (let r = 0; r < rows.length; r++) {
+    const rowNum = r + 2;
+    rowXmls.push(`<row r="${rowNum}">${rows[r].map((v, c) => makeCell(rowNum, c, v, false)).join('')}</row>`);
+  }
+
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  ${viewsXml}
+  ${colsXml}
+  <sheetData>${rowXmls.join('')}</sheetData>
+</worksheet>`;
+}
+
+function buildXlsxBytes(sheets) {
+  const safeSheets = sheets.map((s, idx) => ({
+    ...s,
+    safeName: (s.name || `Sheet${idx + 1}`).replace(/[:\\/?*\[\]]/g, '').slice(0, 31) || `Sheet${idx + 1}`
+  }));
+
+  const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  ${safeSheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('\n  ')}
+</Types>`;
+
+  const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+  const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    ${safeSheets.map((s, i) => `<sheet name="${xmlEsc(s.safeName)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('\n    ')}
+  </sheets>
+</workbook>`;
+
+  const wbRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${safeSheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('\n  ')}
+  <Relationship Id="rId${safeSheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="2">
+    <font><sz val="11"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="3">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/><bgColor indexed="64"/></patternFill></fill>
+  </fills>
+  <borders count="1">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+  </borders>
+  <cellStyleXfs count="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+  </cellStyleXfs>
+  <cellXfs count="2">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1">
+      <alignment vertical="center"/>
+    </xf>
+  </cellXfs>
+</styleSheet>`;
+
+  const entries = [
+    { name: '[Content_Types].xml', data: contentTypesXml },
+    { name: '_rels/.rels', data: rootRelsXml },
+    { name: 'xl/workbook.xml', data: workbookXml },
+    { name: 'xl/_rels/workbook.xml.rels', data: wbRelsXml },
+    { name: 'xl/styles.xml', data: stylesXml }
+  ];
+
+  safeSheets.forEach((s, i) => {
+    entries.push({
+      name: `xl/worksheets/sheet${i + 1}.xml`,
+      data: buildWorksheetXml(s.headers, s.rows, s.freezeHeader !== false)
+    });
+  });
+
+  return buildZipStore(entries);
+}
+
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const numOrDash = (v, d = 4) => (v === null || v === undefined || isNaN(v)) ? '-' : Number(v.toFixed(d));
+
+function exportExcelReport() {
+  const res = state.result;
+  if (!res) return;
+  const runTitle = $('runTitleInput').value.trim() || 'Analisis Butir Soal';
+  const isMC = (res.mode === 'mc' || res.mode === 'CTT');
+
+  const summaryRows = [
+    ['Judul Analisis (Run Title)', runTitle],
+    ['Mode Input', res.mode === 'CTT' ? 'Format Header Klasik' : (res.mode === 'mc' ? 'Pilihan Ganda' : 'Skor Biner (0/1)')],
+    ['Mode Rumus', res.formulaMode === 'CTT36' ? 'Klasik CTT (Uncorrected)' : (res.formulaMode === 'CTT' ? 'Klasik CTT Terkoreksi (Corrected)' : 'Standar CTT Modern (R/SPSS)')],
+    ['Jumlah Peserta (N)', res.N],
+    ['Total Soal (K)', res.K],
+    ['Soal Diskor (Y)', res.KScored],
+    ['Rata-rata Skor (Mean)', numOrDash(res.summary.mean, 3)],
+    ['Rata-rata Persentase (%)', numOrDash(res.summary.meanPct, 2)],
+    ['Median Skor', numOrDash(res.summary.median, 2)],
+    ['Varians (Variance)', numOrDash(res.summary.variance, 3)],
+    ['Standar Deviasi (SD)', numOrDash(res.summary.sd, 3)],
+    ['Skewness (Skew)', numOrDash(res.summary.skew, 3)],
+    ['Kurtosis', numOrDash(res.summary.kurtosis, 3)],
+    ['Skor Minimum', res.summary.min],
+    ['Skor Maksimum', res.summary.max],
+    ['Mean P (Rata-rata Kesukaran)', numOrDash(res.summary.meanP, 3)],
+    ['Mean Item-Tot. (R-pbis)', numOrDash(res.summary.meanRpbis, 3)],
+    ['Mean Biserial (R-bis)', numOrDash(res.summary.meanBiserial, 3)],
+    ['Reliabilitas Alpha (KR-20)', numOrDash(res.summary.alpha, 3)],
+    ['SEM (Standard Error of Measurement)', numOrDash(res.summary.sem, 3)],
+    ['Max Score (Low Group)', res.summary.lowCutoff],
+    ['N (Low Group)', res.summary.lowGroupN],
+    ['Min Score (High Group)', res.summary.highCutoff],
+    ['N (High Group)', res.summary.highGroupN],
+    ['Split-Half (First-Last)', numOrDash(res.summary.splitFirstLast, 3)],
+    ['Spearman-Brown (First-Last)', numOrDash(res.summary.sbFirstLast, 3)],
+    ['Split-Half (Odd-Even)', numOrDash(res.summary.splitOddEven, 3)],
+    ['Spearman-Brown (Odd-Even)', numOrDash(res.summary.sbOddEven, 3)],
+    ['Soal Baik', res.summary.goodCount],
+    ['Soal Perlu Tinjauan', res.summary.warnCount],
+    ['Soal Kritis', res.summary.dangerCount]
+  ];
+
+  const itemHeaders = ['No', 'Nama Soal', 'Scored', 'Kunci', 'N', 'Benar', 'Omit', 'Not Admin', 'Tingkat Kesukaran (P)', 'Kategori P', 'Total R-pbis', 'Total R-bis', 'RIT', 'ULI', 'Alpha w/o', 'Flag CTT', 'Keterangan Flag'];
+  const itemRows = res.items.map(it => [
+    it.index, it.name, it.scored ? 'Yes' : 'No', it.key, it.n, it.correct, it.omit, it.notAdmin,
+    numOrDash(it.p, 3), it.diffCat,
+    numOrDash(it.rpbis, 3), numOrDash(it.rbis, 3), numOrDash(it.rit, 3),
+    numOrDash(it.uli, 3), numOrDash(it.alphaDrop, 3),
+    it.flagCodes || '-',
+    it.flags.length ? it.flags.map(f => `${f.code}: ${f.text}`).join('; ') : 'Baik'
+  ]);
+
+  const sheets = [
+    { name: 'Ringkasan Tes', headers: ['Metrik', 'Nilai'], rows: summaryRows },
+    { name: 'Analisis Butir Soal', headers: itemHeaders, rows: itemRows }
+  ];
+
+  if (isMC) {
+    const distHeaders = ['No Soal', 'Nama Soal', 'Opsi', 'Kunci?', 'N', 'Prop.', 'R-pbis', 'R-bis', 'Mean Skor', 'SD Skor', 'Q1 (0-20%)', 'Q2 (20-40%)', 'Q3 (40-60%)', 'Q4 (60-80%)', 'Q5 (80-100%)', 'Evaluasi'];
+    const distRows = [];
+    for (const it of res.items) {
+      for (const d of it.distractors) {
+        distRows.push([
+          it.index, it.name, d.option, d.isKey ? '**KEY**' : '',
+          d.count, numOrDash(d.prop, 3), numOrDash(d.rpbis, 3), numOrDash(d.rbis, 3),
+          numOrDash(d.mean, 3), numOrDash(d.sd, 3),
+          ...d.qProps.map(q => numOrDash(q, 3)),
+          d.status
+        ]);
+      }
+    }
+    sheets.push({ name: 'Option Statistics', headers: distHeaders, rows: distRows });
+  }
+
+  // Frequency distributions sheet
+  const maxFreqLen = Math.max(res.freq.scoreFreq.length, res.freq.pFreq.length, res.freq.rFreq.length);
+  const freqRows = [];
+  for (let i = 0; i < maxFreqLen; i++) {
+    const sf = res.freq.scoreFreq[i] || { label: '', count: '' };
+    const pf = res.freq.pFreq[i] || { label: '', count: '' };
+    const rf = res.freq.rFreq[i] || { label: '', count: '' };
+    freqRows.push([sf.label, sf.count, '', pf.label, pf.count, '', rf.label, rf.count]);
+  }
+  sheets.push({
+    name: 'Distribusi Frekuensi',
+    headers: ['Skor Total', 'Frek. Skor', '', 'Rentang P', 'Frek. P', '', 'Rentang R-pbis', 'Frek. R-pbis'],
+    rows: freqRows
+  });
+
+  const respHeaders = ['Peringkat', 'ID / Nama Peserta', 'Skor Benar', 'Nilai (0-100)', 'Omit', 'Kelompok ULI', 'Kuantil'];
+  const respRows = res.respondents.map(r => [r.rank, r.id, r.score, numOrDash(r.pct, 2), r.omits, r.group, r.quantile]);
+  sheets.push({ name: 'Skor Peserta', headers: respHeaders, rows: respRows });
+
+  const safeTitle = runTitle.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40) || 'Laporan_Analisis';
+  downloadBlob(buildXlsxBytes(sheets), `${safeTitle}.xlsx`, XLSX_MIME);
+}
+
+function exportCTTOutputTxt() {
+  if (!state.result) return;
+  const runTitle = $('runTitleInput').value.trim();
+  const safeName = runTitle ? `OUTPUT_${runTitle.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 35)}.txt` : 'OUTPUT_CTT.txt';
+  const txt = generateCTT36ReportText(state.result, {
+    sourceName: state.sourceName || 'INPUT.txt',
+    outputName: safeName
+  });
+  downloadBlob(txt, safeName, 'text/plain;charset=utf-8');
+}
+
+function exportCTTInputTxt() {
+  if (!state.parsed) return;
+  if (state.mode === 'binary') {
+    showAlert('Export Input Klasik (.txt) hanya berlaku untuk mode Pilihan Ganda / Format CTT (membutuhkan kunci jawaban).', 'info');
+    return;
+  }
+  const runTitle = $('runTitleInput').value.trim();
+  const safeName = runTitle ? `INPUT_${runTitle.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 35)}.txt` : 'INPUT_CTT.txt';
+  const txt = buildCTTInputTxt(state.parsed);
+  downloadBlob(txt, safeName, 'text/plain;charset=utf-8');
+}
+
+function exportCsvItems() {
+  const res = state.result;
+  if (!res) return;
+  const headers = ['No','Nama_Soal','Scored','Kunci','N','Benar','Omit','P','Kategori_P','Rpbis','Rbis','RIT','ULI','Alpha_wo','Flag_CTT'];
+  const lines = [headers.join(',')];
+  for (const it of res.items) {
+    lines.push([
+      it.index, `"${it.name.replace(/"/g, '""')}"`, it.scored ? 'Yes' : 'No', it.key, it.n, it.correct, it.omit,
+      fmt(it.p, 3), `"${it.diffCat}"`, fmt(it.rpbis, 3), fmt(it.rbis, 3), fmt(it.rit, 3), fmt(it.uli, 3), fmt(it.alphaDrop, 3), `"${it.flagCodes}"`
+    ].join(','));
+  }
+  downloadBlob('\uFEFF' + lines.join('\r\n'), 'Hasil_Analisis_Butir_Soal.csv', 'text/csv;charset=utf-8');
+}
+
+function downloadTemplateXlsx() {
+  const headers = ['Peserta', 'Soal_01', 'Soal_02', 'Soal_03', 'Soal_04', 'Soal_05'];
+  const isBin = state.mode === 'binary';
+  const rows = !isBin
+    ? [
+        ['KUNCI', 'A', 'C', 'B', 'D', 'A'],
+        ['Peserta_01', 'A', 'C', 'B', 'D', 'A'],
+        ['Peserta_02', 'A', 'B', 'B', 'D', 'C'],
+        ['Peserta_03', 'D', 'C', 'A', 'B', 'A'],
+        ['Peserta_04', 'A', 'C', 'B', 'D', 'A']
+      ]
+    : [
+        ['Peserta_01', 1, 1, 1, 1, 1],
+        ['Peserta_02', 1, 0, 1, 1, 0],
+        ['Peserta_03', 0, 1, 0, 0, 1],
+        ['Peserta_04', 1, 1, 1, 1, 1]
+      ];
+  const sheetName = !isBin ? 'Data Pilihan Ganda' : 'Data Skor Biner';
+  const fname = !isBin ? 'Template_Pilihan_Ganda.xlsx' : 'Template_Skor_Biner.xlsx';
+  downloadBlob(buildXlsxBytes([{ name: sheetName, headers, rows }]), fname, XLSX_MIME);
+}
+
+/* ============================================================================
+   8. EVENT WIRING
+   ============================================================================ */
+
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('input[name="analysisMode"]').forEach(r => { r.checked = (r.value === mode); });
+  $('modeCardPG').classList.toggle('active', mode === 'mc');
+  $('modeCardCTT').classList.toggle('active', mode === 'CTT');
+  $('modeCardBin').classList.toggle('active', mode === 'binary');
+  $('keyInputBlock').classList.toggle('hidden', mode !== 'mc');
+  $('tabularOptionsRow').classList.toggle('hidden', mode === 'CTT');
+  $('CTTInfoBlock').classList.toggle('hidden', mode !== 'CTT');
+}
+
+function activateTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+}
+
+document.querySelectorAll('input[name="analysisMode"]').forEach(r => {
+  r.addEventListener('change', e => setMode(e.target.value));
+});
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+});
+
+async function handleDataFile(file) {
+  clearAlert();
+  try {
+    state.sourceName = file.name;
+    $('pasteArea').value = '';
+    if (/\.(xlsx|ods)$/i.test(file.name)) {
+      const buf = await file.arrayBuffer();
+      const isOds = /\.ods$/i.test(file.name);
+      state.rawMatrix = isOds ? await parseOdsFile(buf) : await parseXlsxFile(buf);
+      state.rawText = '';
+      if (isCTTMatrix(state.rawMatrix)) {
+        setMode('CTT');
+        $('fileStatus').textContent = `Spreadsheet Header Klasik terdeteksi (${isOds ? 'ODS' : 'XLSX'}): ${file.name} (${state.rawMatrix.length} baris)`;
+      } else {
+        if (state.mode === 'CTT') setMode('mc');
+        $('fileStatus').textContent = `File ${isOds ? 'LibreOffice ODS' : 'Excel'} siap: ${file.name} (${state.rawMatrix.length} baris × ${state.rawMatrix[0]?.length || 0} kolom)`;
+      }
+    } else {
+      const text = await file.text();
+      state.rawText = text;
+      if (isCTTHeaderText(text)) {
+        setMode('CTT');
+        state.rawMatrix = null;
+        $('pasteArea').value = text;
+        $('fileStatus').textContent = `File Header Klasik (.txt) terdeteksi: ${file.name}`;
+      } else {
+        state.rawMatrix = parseDelimitedText(text);
+        if (isCTTMatrix(state.rawMatrix)) {
+          setMode('CTT');
+          $('fileStatus').textContent = `Format Header Klasik terdeteksi: ${file.name}`;
+        } else {
+          $('fileStatus').textContent = `File siap: ${file.name} (${state.rawMatrix.length} baris × ${state.rawMatrix[0]?.length || 0} kolom)`;
+        }
+      }
+    }
+    $('answerKeyInput').value = '';
+  } catch (err) {
+    state.rawMatrix = null; state.rawText = '';
+    $('fileStatus').textContent = '';
+    showAlert('Gagal membaca file: ' + err.message, 'error');
+  }
+}
+
+const dropzone = $('dropzone');
+dropzone.addEventListener('click', () => $('fileInput').click());
+$('fileInput').addEventListener('change', e => { if (e.target.files[0]) handleDataFile(e.target.files[0]); });
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('dragover');
+  if (e.dataTransfer.files[0]) handleDataFile(e.dataTransfer.files[0]);
+});
+
+$('btnUploadKey').addEventListener('click', () => $('keyFileInput').click());
+$('keyFileInput').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const mat = /\.xlsx$/i.test(file.name) ? await parseXlsxFile(await file.arrayBuffer()) : parseDelimitedText(await file.text());
+    let keys = [];
+    if (mat.length >= 2 && mat[0].length === 2 && mat.length > 3) {
+      const start = /^(item|soal|no)/i.test(mat[0][0]) ? 1 : 0;
+      keys = mat.slice(start).map(r => (r[1] || '').trim().toUpperCase()).filter(Boolean);
+    } else {
+      const row = mat.length >= 2 && /^(soal|item|no|peserta)/i.test(mat[0][0]) ? mat[1] : mat[0];
+      keys = row.filter(v => v && !/^(key|kunci|jawaban)$/i.test(v.trim())).map(v => v.trim().toUpperCase());
+    }
+    $('answerKeyInput').value = keys.join(',');
+    showAlert(`Kunci jawaban dimuat (${keys.length} soal) dari ${file.name}.`, 'info');
+  } catch (err) {
+    showAlert('Gagal membaca file kunci: ' + err.message, 'error');
+  }
+});
+
+$('btnRunAnalysis').addEventListener('click', () => runAndRender(false));
+
+$('btnClearData').addEventListener('click', () => {
+  state.rawMatrix = null; state.rawText = ''; state.sourceName = ''; state.parsed = null; state.result = null;
+  $('pasteArea').value = ''; $('answerKeyInput').value = ''; $('fileInput').value = ''; $('fileStatus').textContent = '';
+  $('runTitleInput').value = '';
+  $('resultsContainer').classList.add('hidden');
+  $('btnToggleInput').classList.add('hidden');
+  clearAlert();
+});
+
+$('btnToggleInput').addEventListener('click', () => {
+  const body = $('inputBody');
+  const hidden = body.classList.toggle('hidden');
+  $('btnToggleInput').textContent = hidden ? 'Tampilkan Panel Input' : 'Sembunyikan Panel Input';
+});
+
+$('btnLoadSampleCTT').addEventListener('click', () => {
+  setMode('CTT');
+  const txt = getSampleCTTText();
+  state.rawText = txt;
+  state.rawMatrix = null;
+  state.sourceName = 'Contoh Format Header Klasik (10 Soal × 40 Peserta)';
+  $('runTitleInput').value = 'Ujicoba Tes Prestasi Belajar';
+  $('pasteArea').value = txt;
+  $('fileStatus').textContent = state.sourceName;
+  runAndRender(false);
+});
+
+$('btnLoadSamplePG').addEventListener('click', () => {
+  setMode('mc');
+  $('chkHasHeader').checked = true;
+  $('chkHasIdCol').checked = true;
+  $('answerKeyInput').value = '';
+  $('runTitleInput').value = 'Simulasi Pilihan Ganda 20 Soal';
+  const sample = generateSamplePG();
+  state.rawMatrix = sample;
+  state.rawText = '';
+  state.sourceName = 'Data Contoh Pilihan Ganda (20 Soal × 60 Peserta)';
+  $('pasteArea').value = sample.map(r => r.join('\t')).join('\n');
+  $('fileStatus').textContent = state.sourceName;
+  runAndRender(false);
+});
+
+$('btnLoadSampleBin').addEventListener('click', () => {
+  setMode('binary');
+  $('chkHasHeader').checked = true;
+  $('chkHasIdCol').checked = true;
+  $('runTitleInput').value = 'Simulasi Skor Biner 15 Soal';
+  const sample = generateSampleBinary();
+  state.rawMatrix = sample;
+  state.rawText = '';
+  state.sourceName = 'Data Contoh Skor Biner 0/1 (15 Soal × 60 Peserta)';
+  $('pasteArea').value = sample.map(r => r.join('\t')).join('\n');
+  $('fileStatus').textContent = state.sourceName;
+  runAndRender(false);
+});
+
+$('btnDownloadTemplate').addEventListener('click', downloadTemplateXlsx);
+$('btnExportCTTOut').addEventListener('click', exportCTTOutputTxt);
+$('btnDownloadCTTTxt2').addEventListener('click', exportCTTOutputTxt);
+$('btnExportCTTIn').addEventListener('click', exportCTTInputTxt);
+$('btnCopyCTTTxt').addEventListener('click', async () => {
+  const txt = $('CTTReportPre').textContent;
+  if (!txt) return;
+  try {
+    await navigator.clipboard.writeText(txt);
+    $('btnCopyCTTTxt').textContent = 'Tersalin!';
+    setTimeout(() => { $('btnCopyCTTTxt').textContent = 'Salin Teks'; }, 1600);
+  } catch (_) {
+    showAlert('Gagal menyalin otomatis. Anda bisa blok teks di kotak laporan lalu tekan Ctrl+C.', 'info');
+  }
+});
+$('btnExportExcel').addEventListener('click', exportExcelReport);
+$('btnExportCsv').addEventListener('click', exportCsvItems);
+$('btnPrintReport').addEventListener('click', () => window.print());
+
+// Live recalculate when formula mode or option set changes
+$('cfgFormulaMode').addEventListener('change', () => { if (state.parsed) runAndRender(true); });
+$('optSetSelect').addEventListener('change', () => { if (state.parsed) runAndRender(true); });
+
+document.querySelectorAll('#itemsTable th.sortable').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.sort;
+    if (state.sortCol === col) state.sortAsc = !state.sortAsc;
+    else { state.sortCol = col; state.sortAsc = true; }
+    if (state.result) renderItemsTable();
+  });
+});
+
+document.querySelectorAll('#itemFilterPills .filter-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('#itemFilterPills .filter-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    state.activeFilter = pill.dataset.filter;
+    if (state.result) renderItemsTable();
+  });
+});
+
+$('itemSearch').addEventListener('input', () => { if (state.result) renderItemsTable(); });
+$('respSearch').addEventListener('input', () => { if (state.result) renderRespondents(); });
+$('chkOnlyFlaggedDist').addEventListener('change', () => { if (state.result) renderDistractors(); });
+</script>
+</body>
+</html>
