@@ -9,7 +9,7 @@ if not exist "%CSC%" (
 if not exist dist mkdir dist
 
 echo Membangun dist\OpenCTT.exe ...
-"%CSC%" /nologo /target:winexe /optimize+ /platform:anycpu /out:dist\OpenCTT.exe ^
+"%CSC%" /nologo /target:winexe /optimize+ /platform:anycpu /win32icon:assets\openctt.ico /out:dist\OpenCTT.exe ^
   /reference:System.dll ^
   /reference:System.Core.dll ^
   /reference:System.Data.dll ^

@@ -5,6 +5,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>OpenCTT</RootNamespace>
     <AssemblyName>OpenCTT</AssemblyName>
+    <ApplicationIcon>assets\openctt.ico</ApplicationIcon>
     <LangVersion>7.3</LangVersion>
   </PropertyGroup>
   <ItemGroup>

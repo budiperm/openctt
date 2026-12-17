@@ -71,6 +71,7 @@ namespace OpenCTT
         public MainForm()
         {
             this.Text = "OpenCTT - Analisis Butir Soal (Classical Test Theory)";
+            try { this.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             this.Size = new Size(1240, 790);
             this.MinimumSize = new Size(1020, 660);
             this.StartPosition = FormStartPosition.CenterScreen;

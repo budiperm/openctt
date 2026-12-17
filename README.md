@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="assets/openctt.png" alt="OpenCTT Logo" width="72" />
+</p>
+
 # OpenCTT — Aplikasi Analisis Butir Soal Gratis & Open Source
 
 **OpenCTT** adalah perangkat lunak desktop Windows **gratis, open source (MIT), 100% offline, dan ringan (~140 KB, single `.exe`)** untuk analisis butir soal dan psikometri tes objektif berbasis *Classical Test Theory* (CTT).
